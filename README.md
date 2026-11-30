@@ -136,7 +136,7 @@ just ci          # 上の3つを並列実行（GitHub Actions と同じ内容）
     ├── references-survey.md  # 参考文献と公開コードの調査記録
     ├── ai-usage-log.md       # AI の利用の作業記録
     ├── figures/              # 実験のグラフ
-    └── presentation/         # 2026-12-01 の発表資料（.pptx / .pdf）、解説、想定質問
+    └── presentation/         # 発表資料（完全版 20 ページ、12月1日発表版 9 ページ）、解説、想定質問
 ```
 
 指定の構成に加えて、ハッシュ計算と JSON の型チェックを1か所にまとめるため `serialization.py` を追加しています。

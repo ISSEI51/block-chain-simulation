@@ -94,6 +94,10 @@ deck:
     uv run --extra plot python docs/presentation/src/equations.py
     just -f docs/presentation/justfile ci
 
+# 12月1日発表版（9ページ）の生成 → レンダリング → 検査を行う
+deck-1201:
+    just -f docs/presentation/justfile ci-1201
+
 # worktree を作成する（ブランチが既にあれば再利用）。ポートを使わないため採番はしない
 wt name:
     #!/usr/bin/env bash

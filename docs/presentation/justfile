@@ -67,3 +67,38 @@ guides:
 # 生成物を消して初期状態に戻す
 reset:
     rm -rf out/render out/*.pptx out/*.pdf drawio/*.png drawio/*.svg drawio/.figkit-cache.json
+
+# ---- 12月1日発表版（9ページ。完全版とは別のファイル。設計は src/plan_1201.md）
+name1201 := "卒研進捗_研究課題と検証方法_20261201"
+dir1201 := "out/12月1日発表版"
+
+# 12月1日発表版を生成する
+build-1201:
+    mkdir -p "{{dir1201}}" && node src/build_1201.js "{{dir1201}}/{{name1201}}.pptx"
+
+# 12月1日発表版をレンダリングする（{{dir1201}}/render/ にページ画像、{{dir1201}}/ に PDF）
+render-1201:
+    uv run --quiet {{pd}}/scripts/render.py "{{dir1201}}/{{name1201}}.pptx" --pdf "{{dir1201}}/{{name1201}}.pdf"
+
+# 12月1日発表版の機械的な検査（許可の一覧は src/lint-allow-1201.json）
+lint-1201:
+    #!/usr/bin/env bash
+    set -u
+    rc=0
+    uv run --quiet {{pd}}/scripts/check_deck.py "{{dir1201}}/{{name1201}}.pptx" --mode {{mode}} --allow src/lint-allow-1201.json --format lines --json "{{dir1201}}/render/lint-deck.json" || rc=1
+    uv run --quiet {{pd}}/scripts/check_drawio.py "drawio/12月1日版/図解_12月1日版.drawio" --min-font {{ if mode == "present" { "16" } else { "14" } }} --allow src/lint-allow-1201.json --format lines --json "{{dir1201}}/render/lint-drawio.json" || rc=1
+    exit $rc
+
+# 12月1日発表版を PowerPoint が開けるか検証する
+validate-1201:
+    #!/usr/bin/env bash
+    set -u
+    skill="$(bash {{pd}}/scripts/doctor.sh 2>/dev/null | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).pptx_skill || ''" 2>/dev/null || true)"
+    if [ -z "$skill" ] || [ ! -f "$skill/scripts/office/validate.py" ]; then
+      echo '{"validate": "skipped", "reason": "pptx スキルの validate.py が見つからない"}'
+      exit 0
+    fi
+    uv run --quiet --with python-pptx --with lxml --with defusedxml --with pillow python "$skill/scripts/office/validate.py" "{{dir1201}}/{{name1201}}.pptx"
+
+# 12月1日発表版の生成 → レンダリング → 検査 → 検証
+ci-1201: build-1201 render-1201 lint-1201 validate-1201
