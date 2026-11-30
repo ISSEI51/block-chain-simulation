@@ -20,7 +20,8 @@
 | CI 相当（並列） | `just ci`（`.github/workflows/ci.yml` と同じ3ジョブ） |
 | CLI | `just cli <subcommand>` |
 | データ初期化 / サンプル投入 | `just reset` / `just seed` |
-| 実験 | `just exp-pow` / `just exp-tamper` |
+| 実験 | `just exp-pow` / `just exp-tamper` / `just exp-fork` |
+| 発表資料（docs/presentation） | `just deck`（完全版 20 ページ）/ `just deck-1201`（12月1日発表版 9 ページ） |
 
 ## コードの規約
 
@@ -30,10 +31,14 @@
   `tests/test_blockchain.py` の既知ハッシュ値のテストが変わる。変える場合は docs/architecture.md も更新する。
 - JSON 読み込みは `parse_fields` でキーと型を厳密に確認する。不正なデータは黙って補正せず拒否する。
 - 実験結果（`data/results/`、`docs/figures/`）はコミットする。`data/chain.json` はコミットしない。
-- 実験スクリプトを変えたら `just exp-pow` / `just exp-tamper` を再実行し、`docs/experiment-results.md` の数値と合っているか確認する。
+- 実験スクリプトを変えたら `just exp-pow` / `just exp-tamper` / `just exp-fork` を再実行し、`docs/experiment-results.md` の数値と合っているか確認する。
+- 実験3の結果を変えたら `just deck` で発表資料を作り直す（資料の数値は `data/results/fork_probability_summary.json` から読む）。
 
 ## ドキュメント
 
 - `docs/architecture.md` … 設計（ハッシュ計算、検証ルール、JSON 形式）
 - `docs/yellow-paper-comparison.md` … Yellow Paper との対応と簡略化した点。Ethereum を忠実に再実装したと誤解される表現を書かない
 - `docs/experiment-results.md` … 実験結果と考察
+- `docs/fork-model.md` / `docs/fork-model-traceability.md` … 実験3の数理モデルと、数式・コード・出典の対応表。文献に書かれていない式を文献の式として扱わない
+- `docs/references-survey.md` … 参考文献と公開コード（BlockSim など）の調査記録。BlockSim は LICENSE がないためコードを転用しない
+- `docs/presentation/` … 発表資料（Flow Design のトークンを使用）、発表者向け解説、想定質問。12月1日発表版（研究課題と検証方法まで）は `src/build_1201.js`、出力は `out/12月1日発表版/`、図は `drawio/12月1日版/`。figkit は書き出し先のフォルダで一覧にない図を削除するため、資料ごとに図のフォルダを分ける

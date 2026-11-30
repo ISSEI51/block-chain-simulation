@@ -1,0 +1,104 @@
+set shell := ["bash", "-c"]
+set dotenv-load := true
+set dotenv-filename := ".env"
+
+pd := env_var_or_default("PD_SKILL", env_var("HOME") + "/.claude/skills/presentation-design")
+cache := env_var_or_default("PD_CACHE", env_var("HOME") + "/.cache/presentation-design")
+export NODE_PATH := cache + "/node_modules"
+
+# 出力ファイル名（拡張子なし）。版を上げるときはここを変える（例: 資料名_20261124_v2）
+name := "卒研進捗_分岐確率_20261201"
+# read: 手元で読む資料 / present: 投影する資料。src/tokens.js の MODE から読む（設定は tokens.js の 1 か所だけ）
+mode := `node -p "require('./src/tokens').mode" 2>/dev/null || echo read`
+
+# レシピ一覧
+default:
+    @just --list --unsorted
+
+# 必要なツールを確認する（pptxgenjs がなければ共有キャッシュに導入する）
+setup:
+    bash {{pd}}/scripts/doctor.sh --install
+
+# 図解（draw.io）とスライド（pptx）を生成する
+build:
+    node src/build.js out/{{name}}.pptx
+
+# PDF とページ画像にレンダリングする（out/render/ に page-NN.png と contact.png、out/ に PDF）
+render:
+    uv run --quiet {{pd}}/scripts/render.py out/{{name}}.pptx --pdf out/{{name}}.pdf
+
+# 機械的な品質検査（スライドと図解）。結果は 1 件 1 行、詳細は out/render/lint-*.json
+lint:
+    #!/usr/bin/env bash
+    set -u
+    rc=0
+    uv run --quiet {{pd}}/scripts/check_deck.py out/{{name}}.pptx --mode {{mode}} --format lines --json out/render/lint-deck.json || rc=1
+    if ls drawio/*.drawio >/dev/null 2>&1; then
+      uv run --quiet {{pd}}/scripts/check_drawio.py drawio/*.drawio --min-font {{ if mode == "present" { "16" } else { "14" } }} --format lines --json out/render/lint-drawio.json || rc=1
+    fi
+    exit $rc
+
+# PowerPoint が開けないファイルになっていないかを検証する（pptx スキルの validate.py。スキルがない環境では省略する）
+validate:
+    #!/usr/bin/env bash
+    set -u
+    skill="$(bash {{pd}}/scripts/doctor.sh 2>/dev/null | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).pptx_skill || ''" 2>/dev/null || true)"
+    if [ -z "$skill" ] || [ ! -f "$skill/scripts/office/validate.py" ]; then
+      echo '{"validate": "skipped", "reason": "pptx スキルの validate.py が見つからない"}'
+      exit 0
+    fi
+    uv run --quiet --with python-pptx --with lxml --with defusedxml --with pillow python "$skill/scripts/office/validate.py" out/{{name}}.pptx
+
+# 生成 → レンダリング → 検査 → ファイルの検証をまとめて実行する
+ci: build render lint validate
+
+# スライドの一部を拡大して確認する（座標はスライドの px）。例: just zoom 2 56 132 600 260
+zoom page x y w h:
+    uv run --quiet {{pd}}/scripts/render.py out/{{name}}.pptx --slide-width `node -p "require('./src/tokens').slide.w"` --crop {{page}}:{{x}},{{y}},{{w}},{{h}}
+
+# レビュー用に、現在のページ画像を out/review/<label>/ に複製する（レビュー中に再レンダリングしても画像が変わらない）
+snapshot label="1":
+    rm -rf out/review/{{label}} && mkdir -p out/review/{{label}} && cp out/render/page-*.png out/render/contact.png out/review/{{label}}/ 2>/dev/null; ls out/review/{{label}}
+
+# 図解にガイド線（中心線・基準線）を重ねた確認用の画像を書き出す（drawio/*.guides.png）
+guides:
+    PD_GUIDES=1 node src/build.js out/.guides-tmp.pptx > /dev/null && rm -f out/.guides-tmp.pptx && ls drawio/*.guides.png
+
+# 生成物を消して初期状態に戻す
+reset:
+    rm -rf out/render out/*.pptx out/*.pdf drawio/*.png drawio/*.svg drawio/.figkit-cache.json
+
+# ---- 12月1日発表版（9ページ。完全版とは別のファイル。設計は src/plan_1201.md）
+name1201 := "卒研進捗_研究課題と検証方法_20261201"
+dir1201 := "out/12月1日発表版"
+
+# 12月1日発表版を生成する
+build-1201:
+    mkdir -p "{{dir1201}}" && node src/build_1201.js "{{dir1201}}/{{name1201}}.pptx"
+
+# 12月1日発表版をレンダリングする（{{dir1201}}/render/ にページ画像、{{dir1201}}/ に PDF）
+render-1201:
+    uv run --quiet {{pd}}/scripts/render.py "{{dir1201}}/{{name1201}}.pptx" --pdf "{{dir1201}}/{{name1201}}.pdf"
+
+# 12月1日発表版の機械的な検査（許可の一覧は src/lint-allow-1201.json）
+lint-1201:
+    #!/usr/bin/env bash
+    set -u
+    rc=0
+    uv run --quiet {{pd}}/scripts/check_deck.py "{{dir1201}}/{{name1201}}.pptx" --mode {{mode}} --allow src/lint-allow-1201.json --format lines --json "{{dir1201}}/render/lint-deck.json" || rc=1
+    uv run --quiet {{pd}}/scripts/check_drawio.py "drawio/12月1日版/図解_12月1日版.drawio" --min-font {{ if mode == "present" { "16" } else { "14" } }} --allow src/lint-allow-1201.json --format lines --json "{{dir1201}}/render/lint-drawio.json" || rc=1
+    exit $rc
+
+# 12月1日発表版を PowerPoint が開けるか検証する
+validate-1201:
+    #!/usr/bin/env bash
+    set -u
+    skill="$(bash {{pd}}/scripts/doctor.sh 2>/dev/null | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).pptx_skill || ''" 2>/dev/null || true)"
+    if [ -z "$skill" ] || [ ! -f "$skill/scripts/office/validate.py" ]; then
+      echo '{"validate": "skipped", "reason": "pptx スキルの validate.py が見つからない"}'
+      exit 0
+    fi
+    uv run --quiet --with python-pptx --with lxml --with defusedxml --with pillow python "$skill/scripts/office/validate.py" "{{dir1201}}/{{name1201}}.pptx"
+
+# 12月1日発表版の生成 → レンダリング → 検査 → 検証
+ci-1201: build-1201 render-1201 lint-1201 validate-1201
