@@ -78,12 +78,14 @@ difficulty を 1 増やすと、採掘にかかる時間の期待値は 16 倍�
 ```bash
 just exp-pow       # 実験1: PoW 難易度と計算量（約1分）
 just exp-tamper    # 実験2: 改ざんの検出
+just exp-fork      # 実験3: 通信遅延と計算能力の偏りによる分岐確率（約15秒）
 ```
 
 | 実験 | 内容 | 出力 |
 |---|---|---|
 | 実験1 `experiments/pow_benchmark.py` | difficulty 1〜5 で各30回採掘し、ハッシュ計算回数と時間の平均を理論値 16^d と比較する。difficulty 3 で2000回採掘し、試行回数の分布を幾何分布と比較する | `data/results/pow_benchmark_*.csv` / `.json`、`docs/figures/pow_*.png` / `.pdf` |
 | 実験2 `experiments/tampering_demo.py` | チェーンのコピーに4段階の改ざんを加え、検証で検出されるかを確認する | `data/results/tampering_demo.json` |
+| 実験3 `experiments/fork_probability.py` | 5 マイナーの仮想条件で、計算能力と受信時刻の対応を変え、分岐確率をモンテカルロ法（各100万回）で求める。均等モデル（Decker & Wattenhofer 2013）と計算能力で重み付けしたモデルの理論値と比べる | `data/results/fork_probability_*.csv` / `.json`、`docs/figures/fork_*.png` / `.pdf` |
 
 オプションの例: `just exp-pow --runs 100`（回数を増やす）、`just exp-pow --seed 1`（別の標本で実験する）。
 
@@ -94,13 +96,13 @@ just exp-tamper    # 実験2: 改ざんの検出
 ## テストと品質チェック
 
 ```bash
-just test        # pytest（50件）
+just test        # pytest（69件）
 just lint        # ruff
 just typecheck   # mypy（strict）
 just ci          # 上の3つを並列実行（GitHub Actions と同じ内容）
 ```
 
-テストで確認している項目: Genesis Block の生成、ブロック追加、ハッシュ計算の再現性、PoW の成立、改ざんの検知、previous_hash の不一致、JSON 保存・復元、不正なデータの読み込み拒否、CLI、実験スクリプト。
+テストで確認している項目: Genesis Block の生成、ブロック追加、ハッシュ計算の再現性、PoW の成立、改ざんの検知、previous_hash の不一致、JSON 保存・復元、不正なデータの読み込み拒否、CLI、実験スクリプト。実験3では、占有率の合計、遅延 0 で分岐確率 0、均等なら 2 つのモデルが一致、計算能力 0 のマイナーの扱い、同一シードでの再現、理論値と実験値の差の統計的な確認。
 
 ## ディレクトリ構成
 
@@ -119,7 +121,8 @@ just ci          # 上の3つを並列実行（GitHub Actions と同じ内容）
 │   └── cli.py                # CLI
 ├── experiments/
 │   ├── pow_benchmark.py      # 実験1
-│   └── tampering_demo.py     # 実験2
+│   ├── tampering_demo.py     # 実験2
+│   └── fork_probability.py   # 実験3（分岐確率）
 ├── tests/
 ├── data/
 │   ├── chain.json            # CLI の保存先（git 管理外）
@@ -128,7 +131,12 @@ just ci          # 上の3つを並列実行（GitHub Actions と同じ内容）
     ├── architecture.md       # 設計の説明
     ├── yellow-paper-comparison.md
     ├── experiment-results.md # 実験結果と考察
-    └── figures/              # 実験1のグラフ
+    ├── fork-model.md         # 実験3の数理モデル
+    ├── fork-model-traceability.md  # 数式・コード・出典の対応表
+    ├── references-survey.md  # 参考文献と公開コードの調査記録
+    ├── ai-usage-log.md       # AI の利用の作業記録
+    ├── figures/              # 実験のグラフ
+    └── presentation/         # 2026-12-01 の発表資料（.pptx / .pdf）、解説、想定質問
 ```
 
 指定の構成に加えて、ハッシュ計算と JSON の型チェックを1か所にまとめるため `serialization.py` を追加しています。

@@ -19,3 +19,10 @@ dist/
 data/*.json
 
 .DS_Store
+
+# 発表資料のレンダリング結果・レビュー用の画像・図解のキャッシュ（成果物の .pptx / .pdf / .drawio はコミットする）
+docs/presentation/out/render/
+docs/presentation/out/review/
+docs/presentation/out/.guides-tmp.pptx
+docs/presentation/drawio/.figkit-cache.json
+docs/presentation/drawio/*.guides.png

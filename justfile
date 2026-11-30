@@ -82,8 +82,17 @@ exp-pow *args:
 exp-tamper *args:
     uv run python experiments/tampering_demo.py {{ args }}
 
-# 実験1と実験2をまとめて実行
-experiments: exp-pow exp-tamper
+# 実験3: 通信遅延と計算能力の偏りによる分岐確率（モンテカルロ法、約1分）
+exp-fork *args:
+    uv run --extra plot python experiments/fork_probability.py {{ args }}
+
+# 実験1〜3をまとめて実行
+experiments: exp-pow exp-tamper exp-fork
+
+# 発表資料（docs/presentation）の数式画像を作り直し、生成 → レンダリング → 検査を行う
+deck:
+    uv run --extra plot python docs/presentation/src/equations.py
+    just -f docs/presentation/justfile ci
 
 # worktree を作成する（ブランチが既にあれば再利用）。ポートを使わないため採番はしない
 wt name:
