@@ -304,20 +304,38 @@ def summarize_case(case: Case, block_interval: float, trials: int, seed: int) ->
     }
 
 
-def assignment_sweep(block_interval: float, trials: int, seed: int) -> list[dict[str, Any]]:
+def derived_seeds(seed: int, n: int) -> list[int]:
+    """シード seed から、互いに異なる n 個のシードを決定的に作る。
+
+    同じシードから始めた乱数列（共通乱数）を使うと、ケースどうしの実験値の誤差が相関し、
+    複数のケースの結果を「独立な確認」として数えられない。ケースごとに別の乱数列を使うときに使う。
+    """
+    rng = random.Random(seed)
+    return [rng.randrange(2**63) for _ in range(n)]
+
+
+def assignment_sweep(
+    block_interval: float, trials: int, seed: int, independent: bool = False
+) -> list[dict[str, Any]]:
     """補助実験: ケース2・3と同じ計算能力（A 20%, B 40%, C 20%, D 10%, E 10%）のまま、
     受信時刻 {1, 3, 5, 7} を B〜E に割り当てる 4! = 24 通りすべてを比べる。
 
     受信時刻の単純平均（3.2 s）はすべて同じなので、均等モデルの予測は 24 通りとも同じ値になる。
+    independent=False: 24 通りとも同じシードから乱数列を始める（共通乱数。誤差が互いに相関する）。
+    independent=True: derived_seeds(seed, 24) で割り当てごとに別の乱数列を使う
+    （独立な 24 回の試行）。
     """
     shares = [0.2, 0.4, 0.2, 0.1, 0.1]
+    perms = list(itertools.permutations([1.0, 3.0, 5.0, 7.0]))
+    seeds = derived_seeds(seed, len(perms)) if independent else [seed] * len(perms)
     rows = []
-    for perm in itertools.permutations([1.0, 3.0, 5.0, 7.0]):
+    for perm, run_seed in zip(perms, seeds, strict=True):
         delays = [0.0, *perm]
         case = make_case("sweep", "B,C,D,E=" + ",".join(f"{d:g}" for d in perm), shares, delays)
-        s = summarize_case(case, block_interval, trials, seed)
+        s = summarize_case(case, block_interval, trials, run_seed)
         rows.append(
             {
+                "seed": run_seed,
                 "delay_B": perm[0],
                 "delay_C": perm[1],
                 "delay_D": perm[2],
@@ -514,48 +532,49 @@ def plot_all(
     ax.legend(loc="upper left", fontsize=10, ncols=3)
     save(fig, "fork_cases")
 
-    # 図B: 受信時刻の割り当て 24 通り。横軸は Σ w_i t_i
-    fig, ax = plt.subplots(figsize=(7.2, 4.2))
-    grid_x = [2.0 + i * 0.025 for i in range(101)]
-    block_interval = BLOCK_INTERVAL
-    ax.plot(
-        grid_x,
-        [fork_probability(x, block_interval) * 100 for x in grid_x],
-        color=WEIGHTED,
-        linewidth=2.5,
-        label="重み付きモデル 1 − exp(−λΣw_i t_i)",
-    )
-    ax.axhline(
-        sweep[0]["uniform_probability"] * 100,
-        color=UNIFORM,
-        linestyle=(0, (4, 3)),
-        linewidth=2,
-        label="均等モデル（24 通りとも同じ値）",
-    )
-    sx = [r["weighted_delay"] for r in sweep]
-    sy = [r["simulated_probability"] * 100 for r in sweep]
-    err = [
-        [y - r["ci95_low"] * 100 for y, r in zip(sy, sweep, strict=True)],
-        [r["ci95_high"] * 100 - y for y, r in zip(sy, sweep, strict=True)],
-    ]
-    ax.errorbar(
-        sx,
-        sy,
-        yerr=err,
-        fmt="o",
-        color=EXPERIMENT,
-        markersize=5,
-        elinewidth=1.2,
-        capsize=2,
-        label="実験値（95% 信頼区間）",
-        zorder=3,
-    )
-    ax.set_xlim(2.0, 4.5)
-    ax.set_ylim(0, 0.8)
-    ax.set_xlabel("計算能力で重み付けした受信時刻 Σ w_i t_i [s]")
-    ax.set_ylabel("分岐確率 P(F ≥ 1) [%]")
-    ax.legend(loc="lower right", fontsize=10)
-    save(fig, "fork_assignments")
+    # 図B: 受信時刻の割り当て 24 通り（独立な乱数列）。横軸は Σ w_i t_i
+    if sweep:
+        fig, ax = plt.subplots(figsize=(7.2, 4.2))
+        grid_x = [2.0 + i * 0.025 for i in range(101)]
+        block_interval = BLOCK_INTERVAL
+        ax.plot(
+            grid_x,
+            [fork_probability(x, block_interval) * 100 for x in grid_x],
+            color=WEIGHTED,
+            linewidth=2.5,
+            label="重み付きモデル 1 − exp(−λΣw_i t_i)",
+        )
+        ax.axhline(
+            sweep[0]["uniform_probability"] * 100,
+            color=UNIFORM,
+            linestyle=(0, (4, 3)),
+            linewidth=2,
+            label="均等モデル（24 通りとも同じ値）",
+        )
+        sx = [r["weighted_delay"] for r in sweep]
+        sy = [r["simulated_probability"] * 100 for r in sweep]
+        err = [
+            [y - r["ci95_low"] * 100 for y, r in zip(sy, sweep, strict=True)],
+            [r["ci95_high"] * 100 - y for y, r in zip(sy, sweep, strict=True)],
+        ]
+        ax.errorbar(
+            sx,
+            sy,
+            yerr=err,
+            fmt="o",
+            color=EXPERIMENT,
+            markersize=5,
+            elinewidth=1.2,
+            capsize=2,
+            label="実験値（95% 信頼区間。割り当てごとに別の乱数列）",
+            zorder=3,
+        )
+        ax.set_xlim(2.0, 4.5)
+        ax.set_ylim(0, 0.8)
+        ax.set_xlabel("計算能力で重み付けした受信時刻 Σ w_i t_i [s]")
+        ax.set_ylabel("分岐確率 P(F ≥ 1) [%]")
+        ax.legend(loc="lower right", fontsize=10)
+        save(fig, "fork_assignments")
 
     # 図C: 未受信の割合 1 − f(t) と 1 − f_w(t)。面積が ∫(1 − f) dt
     fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.4), sharey=True)
@@ -607,20 +626,39 @@ def main(argv: list[str] | None = None) -> int:
             flush=True,
         )
 
-    sweep = (
-        assignment_sweep(args.block_interval, args.sweep_trials, args.seed)
-        if args.sweep_trials > 0
-        else []
-    )
-    if sweep:
-        worst = max(abs(r["z_vs_weighted"]) for r in sweep)
-        print(f"補助実験（24 通り）: 重み付きモデルとの差の最大 |z| = {worst:.2f}")
+    # 独立な乱数列による再実行: シード 42 から各ケース用のシードを作る（主結果は上の共通シード）
+    case_seeds = derived_seeds(args.seed, len(CASES))
+    summary_independent = [
+        summarize_case(case, args.block_interval, args.trials, case_seed)
+        for case, case_seed in zip(CASES, case_seeds, strict=True)
+    ]
+    for s in summary_independent:
+        print(
+            f"（独立な乱数列）{s['label']}: 実験値 {s['simulated_probability']:.4%}"
+            f"、z（重み付き）{s['z_vs_weighted']:+.2f}"
+        )
+
+    sweep, sweep_independent = [], []
+    if args.sweep_trials > 0:
+        sweep = assignment_sweep(args.block_interval, args.sweep_trials, args.seed)
+        sweep_independent = assignment_sweep(
+            args.block_interval, args.sweep_trials, args.seed, independent=True
+        )
+        for name, rows in (("共通の乱数列", sweep), ("独立な乱数列", sweep_independent)):
+            worst = max(abs(r["z_vs_weighted"]) for r in rows)
+            inside = sum(r["ci95_low"] <= r["weighted_probability"] <= r["ci95_high"] for r in rows)
+            print(
+                f"補助実験（24 通り、{name}）: 最大 |z| = {worst:.2f}、"
+                f"理論値が 95% 信頼区間に入った数 {inside} / 24"
+            )
 
     out = args.out_dir
     write_csv(out / "fork_probability_cases.csv", case_csv_rows(summary))
     write_csv(out / "fork_probability_miners.csv", miner_csv_rows(summary))
+    write_csv(out / "fork_probability_cases_independent.csv", case_csv_rows(summary_independent))
     if sweep:
         write_csv(out / "fork_probability_assignments.csv", sweep)
+        write_csv(out / "fork_probability_assignments_independent.csv", sweep_independent)
     meta = {
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "python": sys.version.split()[0],
@@ -630,11 +668,19 @@ def main(argv: list[str] | None = None) -> int:
         "conditions": {
             "finder": "A",
             "block_rate_per_second": 1.0 / args.block_interval,
-            "random_generator": "random.Random (Mersenne Twister), 全ケースで同じシードから開始",
+            "random_generator": "random.Random (Mersenne Twister)",
+            "streams": (
+                "cases / assignments: 全ケースで同じシードから乱数列を開始"
+                "（共通乱数。誤差が相関する）。"
+                "cases_independent / assignments_independent: derived_seeds(seed) で"
+                "ケースごとに別のシードを使う（独立な試行）"
+            ),
             "confidence_interval": "Wilson score interval, 95%",
         },
         "cases": summary,
+        "cases_independent": summary_independent,
         "assignments": sweep,
+        "assignments_independent": sweep_independent,
     }
     out.mkdir(parents=True, exist_ok=True)
     (out / "fork_probability_summary.json").write_text(
@@ -645,7 +691,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.no_plot:
         try:
-            saved = plot_all(summary, sweep, args.fig_dir)
+            saved = plot_all(summary, sweep_independent, args.fig_dir)
         except ImportError:
             print("matplotlib がないためグラフは作りません（uv sync --extra plot で導入）")
         else:

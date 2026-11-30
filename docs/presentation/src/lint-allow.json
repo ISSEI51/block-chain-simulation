@@ -113,5 +113,27 @@
     "rule": "margin-asymmetric",
     "where": "p10",
     "reason": "右列の数式画像の透明な余白による数 px の差"
+  },
+  {
+    "rule": "font-size-role",
+    "reason": "下付き文字（w_i など）の run は本文の 75% の大きさにしているため、同じ役割の中に 2 つの大きさがある"
+  },
+  {
+    "rule": "font-size-count",
+    "reason": "下付き文字の run（本文の 75%）とコードの文字を数えたもの。役割ごとの大きさはトークンの 8 段階だけを使う"
+  },
+  {
+    "rule": "frame-position",
+    "reason": "p8 のタイトルの下付き文字（λ_i、w_i）の run を、タイトルの大きさの違いとして検出したもの"
+  },
+  {
+    "rule": "dense-text",
+    "where": "p4",
+    "reason": "先行研究の値が観測値か予測値かを区別して書く必要がある"
+  },
+  {
+    "rule": "dense-text",
+    "where": "p14",
+    "reason": "独立な乱数列で実行したことと、点の重なりの注記は、図の読み違いを防ぐために残す必要がある"
   }
 ]

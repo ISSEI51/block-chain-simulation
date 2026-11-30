@@ -23,10 +23,10 @@ DPI = 96 * SCALE  # 1 pt = DPI/72 px。スライド上では 1 pt = 4/3 px に�
 # 名前: (mathtext, 文字の大きさ [pt])
 EQUATIONS: dict[str, tuple[str, float]] = {
     # Yellow Paper（Berlin 版）式(187) の PoW 条件のうち、n の条件
-    "yp_pow": (r"$n \leq \dfrac{2^{256}}{H_d}$", 30),
-    "p_hash": (r"$p \approx \dfrac{1}{H_d}$", 30),
-    "lam_total": (r"$\lambda = h\,p,\qquad T = \dfrac{1}{\lambda} = 600\ \mathrm{s}$", 30),
-    "lam_i": (r"$\lambda_i = h_i\,p = \lambda\,w_i,\qquad w_i = \dfrac{h_i}{h}$", 30),
+    "yp_pow": (r"$n \leq \dfrac{2^{256}}{H_d}$", 24),
+    "p_hash": (r"$p \approx \dfrac{1}{H_d}$", 24),
+    "lam_total": (r"$\lambda = h\,p,\qquad T = \dfrac{1}{\lambda} = 600\ \mathrm{s}$", 26),
+    "lam_i": (r"$\lambda_i = h_i\,p = \lambda\,w_i,\qquad w_i = \dfrac{h_i}{h}$", 26),
     "exp_cdf": (r"$P(X_i \leq t) = 1 - e^{-\lambda_i t}$", 30),
     # Decker & Wattenhofer (2013) 式(2)（原論文の離散時間の表現）
     "decker2": (r"$\Pr[F \geq 1] = 1 - (1 - P_b)^{\int_0^{\infty}(1 - f(t))\,dt}$", 30),

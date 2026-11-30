@@ -18,7 +18,7 @@
 | Sec. 4.3.4、式(56) | ヘッダの妥当性関数 V(H) の中に同じ条件 | p.8 |
 | Sec. 11.5 Mining Proof-of-Work、式(187) | m = H_m ∧ n ≤ 2^256/H_d、(m, n) = PoW(H_n̸, H_n, d)。H_d は "the new block's difficulty value" | p.16 |
 
-結論: 依頼文の「Section 11.5、式(187)」は、Berlin 版の原文と一致した。式(187)は Ethash（Ethereum 1.0 の PoW）の条件であり、現在の Ethereum（PoS、The Merge 以降）では使われていない。Yellow Paper は p ≈ 1/H_d を直接は書いていないため、本研究では「n が一様分布」という仮定から導いた式として扱う（[fork-model-traceability.md](fork-model-traceability.md) の E2）。
+結論: 依頼文の「Section 11.5、式(187)」は、Berlin 版の原文と一致した。式(187)は Ethash（Ethereum 1.0 の PoW）の条件であり、現在の Ethereum（PoS、The Merge 以降）では使われていない。Yellow Paper は p ≈ 1/H_d を直接は書いていない（式(55)の直後は「[0, 2^64) の一様分布のもとで、解を見つける期待時間は H_d に比例する」）。本研究では「n が 0〜2^256−1 に一様分布」という仮定から導いた式として扱う（[fork-model-traceability.md](fork-model-traceability.md) の E2）。
 
 ## [2] Decker & Wattenhofer (2013)（中心となる先行研究）
 
@@ -32,8 +32,8 @@
 | 確認事項 | 原文の内容 | 箇所 |
 |---|---|---|
 | 観測方法 | Bitcoin のプロトコルを実装した計測用ノードで多数のノードに接続した。中継はせず、ブロックの inv メッセージ（ブロックを受信・検証したという通知）を受け取った時刻を記録した。高さ 180,000 から 10,000 ブロックの期間 | Sec. III-B（p.4–5） |
-| 伝播時間 | ノードがブロックを受信するまでの時間の中央値 6.5 s、平均 12.6 s。40 s 後も 5% のノードが未受信 | Sec. III-B（p.5） |
-| 観測された分岐率 | 10,000 ブロック中 169 回、r = 1.69% | Sec. IV-A（p.7） |
+| 伝播時間 | ノードがブロックを受信するまでの時間（ブロックの最初の通知からの時間 t_{b,j}。定義は p.4）の中央値 6.5 s、平均 12.6 s。40 s 後も 5% のノードが未受信 | Sec. III-B（p.5） |
+| 観測された分岐率 | 10,000 ブロック中 169 回、r = 1.69% | Sec. IV-A（p.6） |
 | 式(1) | P_b = Pr[X_b < t + 1 \| X_b ≥ t] ≈ 1/600（1 秒間にネットワーク全体でブロックが見つかる確率） | Sec. IV-B（p.6） |
 | f(t) の定義 | I_j(t) = 0（t_j > t）、1（t_j ≤ t）、I(t) = Σ_{j∈V} I_j(t)、f(t) = E[I(t)]·n⁻¹。発見者 o は t_{i,o} = 0（Sec. III-B, p.4） | Sec. IV-B（p.7） |
 | 式(2) | Pr[F ≥ 1] = 1 − (1 − P_b)^∫₀^∞(1−f(t))dt。F は伝播中に見つかる競合ブロックの数 | Sec. IV-B（p.7） |

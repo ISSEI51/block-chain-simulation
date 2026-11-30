@@ -18,7 +18,8 @@ const { rect, cols, px } = kit;
 // ---------------------------------------------------------------- データ
 const R = JSON.parse(fs.readFileSync(path.join(REPO, "data/results/fork_probability_summary.json"), "utf8"));
 const CASES = R.cases;
-const SWEEP = R.assignments;
+const SWEEP = R.assignments_independent;   // 補助実験は割り当てごとに別の乱数列で実行した結果を使う
+const INDEP = R.cases_independent;
 const pct = (v, d = 3) => `${(v * 100).toFixed(d)}%`;
 const num = (v) => v.toLocaleString("en-US");
 const EQ = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/eq/sizes.json"), "utf8"));
@@ -31,7 +32,7 @@ const A0 = { x: T.margin.x, y: T.frame.bodyTop, w: T.slide.w - 2 * T.margin.x, h
 const LINE1 = kit.textHeight(1, T.type.body);           // 本文 1 行の枠
 const LINE2 = kit.textHeight(2, T.type.body);
 const CAP1 = Math.ceil(T.type.caption * PT * 1.45);       // 補足 1 行の枠
-const NAV = ["背景", "先行研究", "モデル", "実験", "考察"];
+const NAV = ["背景", "先行研究", "課題とモデル", "実験", "考察"];
 const MINER_COLOR = { A: C.role.finder.main, B: C.role.big.main, C: C.role.other.main, D: C.role.other.main, E: C.role.other.main };
 
 // ---------------------------------------------------------------- 部品
@@ -93,7 +94,7 @@ function miner(name) {
 
 // ---------------------------------------------------------------- 図解（draw.io）
 function figPath() {
-  const W = 1168, H = 150, GAP = 40;
+  const W = 1168, H = 150, GAP = 32;
   const f = figkit.figure({ name: "P2_これまでの研究", w: W, h: H, tokens: T,
     alt: "Yellow Paper の学習、PoW の実装、実験1と実験2を経て、今回の通信遅延と分岐の研究に進んだ流れ。" });
   const boxes = cols(rect(0, 0, W, H), 4, GAP);
@@ -126,7 +127,7 @@ function figFork() {
   f.text("X を知らず、古い親の上で採掘を続ける", (X0 + tC) / 2, laneC + 48, { size: cap, color: C.muted, bold: false });
   f.dot(X0, laneA, 10, C.role.finder.main);
   f.text("ブロック X を発見", X0 + 18, laneA - 30, { align: "left", size: cap, color: C.role.finder.text });
-  f.dot(tau, laneC, 10, C.ink);
+  f.dot(tau, laneC, 10, C.role.other.main);
   f.text("競合ブロック Y を発見", tau, laneC - 42, { size: cap, color: C.ink });
   f.link(tC, laneC - 30, tC, laneC + 30, { arrow: false, color: C.role.finder.main, w: 3 });
   f.text("X を受信", tC + 12, laneC - 14, { align: "left", size: cap, color: C.role.finder.text });
@@ -219,8 +220,8 @@ function figProcess(H) {
       ],
     });
     const A = s.area;
-    s.figure(figs.fork, A.x, A.y + T.space.m);
-    const y = A.y + T.space.m + figs.fork.h + T.space.xl;
+    s.figure(figs.fork, A.x, A.y);
+    const y = A.y + figs.fork.h + T.space.xl;
     s.text("通信遅延が長いほど、古い親の上で採掘が続く時間が長くなり、分岐が起きやすい", rect(A.x, y, A.w, LINE1), { role: "body", bold: true });
     s.note("※ 本研究は「競合ブロックが生まれるか」までを扱う。分岐後にどちらの枝が残るか（チェーンの選択）は扱わない", A.x, y + LINE1 + T.space.m, A.w);
   }
@@ -233,9 +234,9 @@ function figProcess(H) {
         "Decker & Wattenhofer (2013), Information Propagation in the Bitcoin Network（IEEE P2P 2013）。",
         "目的: Bitcoin の分岐の主な原因がブロックの伝播遅延であるという推測を検証すること（Abstract, Sec. IV）。",
         "観測方法: Bitcoin のプロトコルを実装した計測用ノードで多数のノードに接続し、inv メッセージ（ブロックを持っているという通知）を受け取った時刻を記録した（Sec. III-B）。",
-        "高さ 180,000 から 10,000 ブロックの間に 169 回の分岐を観測し、分岐率 r = 1.69%（Sec. IV-A, p.7）。",
+        "高さ 180,000 から 10,000 ブロックの間に 169 回の分岐を観測し、分岐率 r = 1.69%（Sec. IV-A, p.6）。",
         "モデルの予測: 1 − (1 − 1/633.68)^11.37 ≈ 1.78%（式(3), Sec. IV-C, p.8）。観測より約 5% 大きい。",
-        "ノードがブロックを受信するまでの時間は中央値 6.5 秒、平均 12.6 秒（Sec. III-B, p.5）。",
+        "ノードがブロックを受信するまでの時間（最初の通知からの時間）は中央値 6.5 秒、平均 12.6 秒（Sec. III-B, p.5）。",
         "これらは先行研究の値であり、本研究の実験値ではない。",
       ],
     });
@@ -251,11 +252,10 @@ function figProcess(H) {
     ];
     obs.forEach((t, i) => s.text(`・${t}`, rect(left.x, y + i * (LINE1 + T.space.s), left.w, LINE1), { role: "body" }));
     let yr = s.label("モデル：通信遅延から計算した予測", right.x, right.y, right.w);
-    const st2 = s.stat("1.78", "%", "モデルの予測（原論文の式(3)）", rect(right.x, yr, right.w, 0), { color: C.uniform });   // 先行研究のモデルは均等モデルの色
+    const st2 = s.stat("1.78", "%", "原論文の式(3)", rect(right.x, yr, right.w, 0), { color: C.uniform });   // 先行研究のモデルは均等モデルの色
     yr += st2 + T.space.xl;
-    eq(s, "decker3", right.x, yr);
-    yr += EQ.decker3.h + T.space.m;
-    s.text("観測との差は約 5%", rect(right.x, yr, right.w, LINE1), { role: "body" });
+    const p4lines = ["観測した伝播時間を、次のページの式(2)に", "代入して計算した値", "観測値との差は 0.09 ポイント（相対 約 5%）"];
+    p4lines.forEach((t, i) => s.text(t, rect(right.x, yr + i * (LINE1 + T.space.s), right.w, LINE1), { role: "body", name: `p4r#${i + 1}` }));
     s.note("出典: Decker & Wattenhofer (2013) Sec. III-B, IV-A, IV-C（著者版 PDF p.5–8）。いずれも先行研究の値で、本研究の実験値ではない",
       A.x, A.y + A.h - kit.textHeight(1, T.type.note), A.w);
   }
@@ -267,9 +267,9 @@ function figProcess(H) {
       notes: [
         "原論文の式(2)（Sec. IV-B, p.7）。F は、あるブロックが伝播している間に見つかる競合ブロックの数。P_b は 1 秒間にネットワーク全体でブロックが見つかる確率で、式(1)では P_b ≈ 1/600。",
         "f(t) は時刻 t にブロックを受信済みのノードの割合（f(t) = E[I(t)]·n⁻¹）。1 − f(t) は未受信の割合。",
-        "未受信のノードだけが古い親の上で採掘を続けるので、競合ブロックを作れる。各秒に競合ブロックが生まれない確率は 1 − P_b を『未受信の割合』で薄めたもの。すべての秒で起きない確率を掛け合わせると、指数が ∫(1 − f(t))dt になる。",
+        "未受信のノードだけが古い親の上で採掘を続けるので、競合ブロックを作れる。各秒に競合ブロックが生まれない確率を (1 − P_b) の (1 − f) 乗とし、すべての秒について掛け合わせると、指数が ∫(1 − f(t))dt になる。",
         "∫(1 − f(t))dt は『ネットワーク全体が未受信だった時間を、人数の割合で換算したもの』で、単位は秒。受信時刻の平均に等しい。",
-        "本研究では、λ = 1/T の連続時間の表現 1 − exp(−λ∫(1 − f)dt) を使う。今回の条件では、離散形との差は相対 0.1% 未満。",
+        "本研究では、λ = 1/T の連続時間の表現 1 − exp(−λ∫(1 − f)dt) を使う。P_b = 1 − e^(−λ) とおけば 2 つは厳密に一致する。P_b ≈ 1/T と近似した場合の差は、今回の条件で相対 0.1% 未満。",
       ],
     });
     const A = s.area;
@@ -289,7 +289,7 @@ function figProcess(H) {
     y += 3 * (LINE1 + T.space.xs) + T.space.m;
     const [l, r] = kit.split(rect(A.x, y, A.w, A.y + A.h - y), [1, 1], T.gap.col2);
     // 左: 階段グラフ（ケース1の例）
-    s.text("例：5 人が 0, 1, 3, 5, 7 s で受信", rect(l.x, l.y, l.w, CAP1), { role: "caption" });
+    s.text("未受信の割合（5 人が 0, 1, 3, 5, 7 s で受信する例）", rect(l.x, l.y, l.w, CAP1), { role: "caption" });
     const g = stepChart(s, rect(l.x, l.y + CAP1 + T.space.s, l.w, l.h - CAP1 - T.space.s),
       [{ miners: CASES[0] && Object.keys(CASES[0].delays).map((k) => ({ share: CASES[0].shares[k], delay: CASES[0].delays[k] })), weighted: false, color: C.uniform, dashed: true, fill: C.surface }]);
     s.text("面積 = 3.2 s", rect(g.X(1.4), g.Y(0.3) - 12, 160, 26), { role: "caption", color: C.ink, bold: true });
@@ -300,7 +300,7 @@ function figProcess(H) {
     yr += 34 + 6 + LINE1 + T.space.m;
     s.numbered(2, "未受信の時間を足し合わせる", r.x, yr, r.w, { desc: "割合 × 時間の和 = ∫(1 − f)dt [s]", descLines: 1 });
     yr += 34 + 6 + LINE1 + T.space.m;
-    s.text("本研究では連続時間の表現（λ = 1/T）を使う", rect(r.x, yr, r.w, CAP1), { role: "caption" });
+    s.text("連続時間の表現（λ = 1/T、T：平均ブロック間隔）", rect(r.x, yr, r.w, CAP1), { role: "caption" });
     eq(s, "decker_cont", r.x, yr + CAP1 + T.space.xs);
     void step;
   }
@@ -319,7 +319,7 @@ function figProcess(H) {
     const quotes = [
       ["Sec. IV-B（式(2)の直後）, p.7",
         "“Notice that this last step requires the simplifying assumption that the probability of node finding a block is distributed uniformly at random among all nodes.”",
-        "式(2)は、ブロックを見つける確率が全ノードに一様に分布するという、単純化した仮定を必要とする"],
+        "式(2)は、ブロックを見つける確率が全ノードに一様という単純化した仮定を必要とする"],
       ["Sec. IV-C, p.8",
         "“The slightly higher predicted probability is possibly due to the assumption that the computational power is uniformly distributed over all nodes in the network.”",
         "予測が観測より少し大きいのは、計算能力が全ノードに均等という仮定のためかもしれない"],
@@ -331,8 +331,8 @@ function figProcess(H) {
       y += CAP1 + T.space.s;
       s.text(en, rect(A.x, y, A.w, QL), { role: "body", lines: 2 });
       y += QL + T.space.xs;
-      s.text(`（訳）${ja}`, rect(A.x, y, A.w, CAP1), { role: "caption" });
-      y += CAP1 + T.space.xl;
+      s.text(`（訳）${ja}`, rect(A.x, y, A.w, LINE1), { role: "body", name: "translation" });
+      y += LINE1 + T.space.xl;
     }
     s.line(A.x, y, A.x + A.w, y, { color: C.hair, w: 1 });
     y += T.space.xl;
@@ -378,9 +378,9 @@ function figProcess(H) {
     });
     const A = s.area;
     const rows = [
-      ["yp_pow", "PoW の成立条件", "ref", "Yellow Paper Sec. 11.5 式(187)"],
-      ["p_hash", "1 回の成功確率（n が一様と仮定）", "derived", ""],
-      ["lam_total", "ネットワーク全体のブロック発見率", "def", "T は Bitcoin の目標値"],
+      ["yp_pow", "PoW の成立条件", "ref", "YP Sec. 11.5 式(187)。n：PoW の出力"],
+      ["p_hash", "1 回の成功確率（n が一様と仮定）", "derived", "H_d：難易度（difficulty）"],
+      ["lam_total", "ネットワーク全体のブロック発見率", "std", "h：ハッシュレート。T は Bitcoin の値"],
       ["lam_i", "マイナー i の発見率（w_i：占有率）", "derived", ""],
       ["exp_cdf", "次の発見までの時間は指数分布", "std", ""],
     ];
@@ -412,7 +412,7 @@ function figProcess(H) {
     });
     const A = s.area;
     const [l, r] = kit.split(A, [1, 1], T.gap.col2);
-    let y = s.label("先行研究：受信済みの人数の割合", l.x, l.y, l.w);
+    let y = s.label("先行研究：人数の割合（t_i が固定の場合）", l.x, l.y, l.w);
     const e1 = eq(s, "f_uniform", l.x, y);
     y += e1.h + T.space.xl;
     y = s.label("本研究：受信済みの計算能力の割合", l.x, y, l.w);
@@ -423,7 +423,7 @@ function figProcess(H) {
     y += EQ.indicator.h + T.space.xl;
     s.text("均等（w_i = 1/N）なら 2 つの割合は一致する", rect(l.x, y, l.w, LINE1), { role: "body" });
     // 右: ケース3の階段グラフ
-    s.text("例：ケース3（B が 40%、7 秒で受信）", rect(r.x, r.y, r.w, CAP1), { role: "caption", bold: true, color: C.ink });
+    s.text("未受信の割合（ケース3：B が 40%、7 s で受信）", rect(r.x, r.y, r.w, CAP1), { role: "caption", bold: true, color: C.ink });
     const chartTop = r.y + CAP1 + T.space.m;
     const legendY = chartTop;
     s.line(r.x + 56, legendY + 11, r.x + 96, legendY + 11, { color: C.uniform, w: 3, dashed: true, role: "legend" });
@@ -434,7 +434,7 @@ function figProcess(H) {
       { miners: ms, weighted: true, color: C.model, fill: C.role.model.tint },
       { miners: ms, weighted: false, color: C.uniform, dashed: true, w: 2.5 },
     ]);
-    s.text("B が未受信", rect(g.X(3.4), g.Y(0.5) - 34, 130, 24), { role: "caption", color: C.role.big.main, bold: true });
+    s.text("B のみ", rect(g.X(5.05), g.Y(0.1) - 12, g.X(7) - g.X(5.05), 24), { role: "caption", color: C.role.big.main, bold: true, align: "center" });
   }
 
   // ---- 10. 分岐確率の式
@@ -512,7 +512,7 @@ function figProcess(H) {
     const ROW = 46;
     const CAP2 = kit.textHeight(2, T.type.caption) + 8;   // 下付き文字の分だけ行が高くなる
     s.text("各セルは「占有率 w_i・受信時刻 t_i」\nケース2：B が早く受信、ケース3：B が遅く受信", rect(A.x, A.y, TW, CAP2), { role: "caption", lines: 2 });
-    const tb = s.table(rowsData, rect(A.x, A.y + CAP2 + T.space.s, TW, ROW * rowsData.length), { colW: [160, 180, 180, 180], rowH: ROW, size: T.type.caption });
+    const tb = s.table(rowsData, rect(A.x, A.y + CAP2 + T.space.s, TW, ROW * rowsData.length), { colW: [160, 180, 180, 180], rowH: ROW, size: T.type.caption, totalRow: true });
     // B の行を強調（色だけに頼らず、行の名前でも示す）
     s.box(rect(A.x, A.y + CAP2 + T.space.s + 2 * ROW, TW, ROW), { line: C.role.big.main, lineW: 2, radius: 0, role: "rowmark" });
     s.chip("仮想条件（観測値ではない）", A.x, tb.y + tb.h + T.space.m, { size: T.type.caption, fill: C.surface, color: C.ink });
@@ -569,13 +569,13 @@ function figProcess(H) {
     CODE.forEach((line, i) => {
       s.slide.addText(line, {
         objectName: `code#${i + 1}`, isTextBox: true, x: px(cx0 + T.space.m), y: px(codeBox.y + T.space.m + i * CL), w: px(cw - 2 * T.space.m), h: px(CL),
-        fontFace: "Menlo", fontSize: CODE_PT, color: MARK[i] ? C.role.primary.text : C.ink,
+        fontFace: "Menlo", fontSize: CODE_PT, color: C.ink,
         bold: !!MARK[i], margin: 0, valign: "middle",
       });
-      if (MARK[i]) s.text(MARK[i], rect(codeBox.x + codeBox.w - T.space.m - 28, codeBox.y + T.space.m + i * CL, 28, CL), { role: "caption", color: C.role.primary.text, bold: true, align: "right", name: `codemark#${i + 1}` });
+      if (MARK[i]) s.text(MARK[i], rect(codeBox.x + codeBox.w - T.space.m - 28, codeBox.y + T.space.m + i * CL, 28, CL), { role: "caption", color: C.ink, bold: true, align: "right", name: `codemark#${i + 1}` });
     });
     let y = codeBox.y + codeBox.h + T.space.l;
-    s.text("コードは分岐確率の式を使わない。X_i < t_i の判定を数えた結果を、あとで理論値と比べる", rect(cx0, y, cw, LINE2 + 12), { role: "body", lines: 2 });
+    s.text("コードは分岐確率の式を使わない。\nX_i < t_i を数えた結果を、あとで理論値と比べる", rect(cx0, y, cw, LINE2 + 12), { role: "body", lines: 2 });
   }
 
   // ---- 13. 実験結果
@@ -585,7 +585,8 @@ function figProcess(H) {
       notes: [
         ...CASES.map((c) => `${c.label}: 実験値 ${pct(c.simulated_probability, 4)}（${num(c.forks)} / ${num(c.trials)}）、95% 信頼区間 ${pct(c.ci95_low, 4)}〜${pct(c.ci95_high, 4)}、重み付きモデル ${pct(c.weighted_probability, 4)}（z = ${c.z_vs_weighted.toFixed(2)}）、均等モデル ${pct(c.uniform_probability, 4)}（z = ${c.z_vs_uniform.toFixed(2)}）。`),
         "z は（実験値 − 理論値）÷ 理論値のもとでの標準誤差 √(p(1−p)/n)。|z| < 1.96 なら、差は 95% の範囲の統計的なばらつきで説明できる。",
-        "3 ケースとも実験値が重み付きモデルよりわずかに小さいのは、3 ケースで同じ乱数列（シード 42）を使ったため、誤差の向きがそろった可能性が高い（推測）。各ケースの差は信頼区間の内側にある。",
+        "3 ケースとも実験値が重み付きモデルよりわずかに小さい。3 ケースで同じ乱数列（シード 42）を使ったため誤差が相関しており、同じ向きになりやすい。相関の根拠: C の占有率と受信時刻は 3 ケースで同じで、C の競合ブロックは 3 ケースとも 966 個（期待値 999.5）だった。",
+        ...INDEP.map((c) => `確認のため、シード 42 から作ったケースごとに別のシードで再実行した（独立な乱数列）。${c.label}: ${pct(c.simulated_probability, 4)}、z（重み付き）= ${c.z_vs_weighted.toFixed(2)}。`),
         "均等モデル（先行研究の式を計算能力が均等として使ったもの）は 3 ケースとも 0.532% を予測するが、ケース2・3の実験値はそこから大きく外れた。",
       ],
     });
@@ -593,15 +594,16 @@ function figProcess(H) {
     const chartH = 300;
     const legendY = A.y;
     // 凡例（色と線種の両方で区別する）
-    const LG = [[C.model, false, "重み付きモデル（本研究）"], [C.uniform, true, "均等モデル（先行研究の仮定）"], [C.exp, null, "実験値と 95% 信頼区間"]];
-    let lx = A.x + 64;
+    const LG = [[C.model, false, "重み付きモデル"], [C.uniform, true, "均等モデル（先行研究）"], [C.exp, null, "実験値と 95% 信頼区間（点より狭い）"]];
+    s.text("縦軸：分岐確率", rect(A.x, legendY, 150, 22), { role: "caption", color: C.ink, bold: true, name: "yaxis" });
+    let lx = A.x + 190;
     LG.forEach(([col, dashed, label]) => {
       if (dashed === null) {
         oval(deck, s, lx + 20, legendY + 11, 7, col, "FFFFFF");
       } else {
         s.line(lx, legendY + 11, lx + 40, legendY + 11, { color: col, w: 3, dashed, role: "legend" });
       }
-      s.text(label, rect(lx + 50, legendY, 300, 22), { role: "caption", color: C.ink });
+      s.text(label, rect(lx + 50, legendY, kit.measure(label, T.type.caption) + 40, 22), { role: "caption", color: C.ink });
       lx += 50 + kit.measure(label, T.type.caption) + 48;
     });
     const plot = rect(A.x + 64, legendY + 40, A.w - 64 - 8, chartH - 40 - 40);
@@ -620,7 +622,6 @@ function figProcess(H) {
       s.line(cxx, Y(c.ci95_low), cxx, Y(c.ci95_high), { color: C.exp, w: 2.5, role: "ci" });
       [c.ci95_low, c.ci95_high].forEach((v) => s.line(cxx - 8, Y(v), cxx + 8, Y(v), { color: C.exp, w: 2.5, role: "cicap" }));
       oval(deck, s, cxx, Y(c.simulated_probability), 7, C.exp, "FFFFFF");
-      s.text(pct(c.simulated_probability), rect(cxx + half + 8, Y(c.simulated_probability) - 12, 100, 24), { role: "caption", color: C.role.primary.text, bold: true });
       s.text(names[i], rect(cxx - band / 2, plot.y + plot.h + 10, band, 24), { role: "caption", color: C.ink, align: "center" });
       if (i === 0) s.text("2 つのモデルは同じ値", rect(cxx - half - 20, Y(c.weighted_probability) - 30, 2 * half + 40, 22), { role: "caption", align: "center", name: "samevalue" });
     });
@@ -631,7 +632,7 @@ function figProcess(H) {
       `${pct(c.ci95_low)}〜${pct(c.ci95_high)}`, `${(c.diff_vs_weighted * 100 >= 0 ? "+" : "−")}${Math.abs(c.diff_vs_weighted * 100).toFixed(3)} pt`])];
     const ROW = 40, ty = A.y + chartH + T.space.m;
     s.table(rowsData, rect(A.x, ty, A.w, ROW * rowsData.length), { colW: [250, 150, 170, 140, 250, 208], rowH: ROW, size: T.type.caption, highlightCol: 3 });
-    s.note(`※ 各 ${num(CASES[0].trials)} 回、乱数シード 42。95% 信頼区間の幅は点の大きさより狭い。pt はパーセントポイント。A が最初に発見したという条件付きの確率`, A.x, ty + ROW * rowsData.length + T.space.s, A.w);
+    s.note(`※ 各 ${num(CASES[0].trials)} 回、シード 42（3 ケース共通）。ケースごとに別の乱数列でも同じ結論。A が最初に発見した条件付き`, A.x, ty + ROW * rowsData.length + T.space.s, A.w);
   }
 
   // ---- 14. 補助実験
@@ -641,19 +642,23 @@ function figProcess(H) {
     const zmax = Math.max(...SWEEP.map((r) => Math.abs(r.z_vs_weighted)));
     const inCI = SWEEP.filter((r) => r.ci95_low <= r.weighted_probability && r.weighted_probability <= r.ci95_high).length;
     const s = deck.content({
-      nav: 3, title: "24 通りの割り当てでも、分岐確率は Σw_i t_i で決まった",
+      nav: 3, title: "24 通りの割り当てでも、実験値は Σw_i t_i の式と一致した",
       notes: [
-        "補助実験: ケース2・3と同じ計算能力（A 20%, B 40%, C 20%, D 10%, E 10%）で、受信時刻 {1, 3, 5, 7} 秒を B〜E に割り当てる 4! = 24 通りすべてを、各 100 万回シミュレーションした。",
+        "補助実験: ケース2・3と同じ計算能力（A 20%, B 40%, C 20%, D 10%, E 10%）で、受信時刻 {1, 3, 5, 7} 秒を B〜E に割り当てる 4! = 24 通りすべてを、各 100 万回シミュレーションした。割り当てごとに、シード 42 から作った別のシードを使った（独立な 24 回の試行）。",
         `均等モデルは 24 通りとも ${pct(SWEEP[0].uniform_probability)}。実験値は ${pct(lo.simulated_probability)}（B=${lo.delay_B} s）〜${pct(hi.simulated_probability)}（B=${hi.delay_B} s, C=${hi.delay_C} s）。`,
         `重み付きモデルとの差は全 24 通りで |z| ≤ ${zmax.toFixed(2)}、重み付きモデルの値が実験値の 95% 信頼区間に入ったのは ${inCI} / 24 通り。`,
-        "Σw_i t_i が同じ割り当て（例: 3.2 s になる 4 通り）は、実験値もほぼ同じになった。分岐確率は割り当ての細部ではなく、Σw_i t_i だけで決まる、という式の予測と一致する。",
+        `24 個の z の二乗和は ${SWEEP.reduce((a, r) => a + r.z_vs_weighted ** 2, 0).toFixed(1)}（自由度 24 のカイ二乗分布の平均は 24）。ばらつきは統計誤差の大きさと整合する。`,
+        "これは、モデルと同じ仮定のもとで行ったシミュレーションによる数値的な確認であり、現実のネットワークでの検証ではない。",
         "ケース3（Σw_i t_i = 4.0 s）は最大ではない。最大は B = 7 s、C = 5 s の 4.2 s。",
       ],
     });
     const A = s.area;
     const TXT_W = 340;
     const cr = rect(A.x, A.y, A.w - TXT_W - T.gap.col2, A.h);
-    const plot = rect(cr.x + 70, cr.y + 12, cr.w - 70 - 16, cr.h - 12 - 64);
+    s.text("縦軸：分岐確率", rect(cr.x, cr.y, 150, 22), { role: "caption", color: C.ink, bold: true, name: "yaxis" });
+    oval(deck, s, cr.x + 190, cr.y + 11, 5.5, C.exp, "FFFFFF");
+    s.text("実験値と 95% 信頼区間", rect(cr.x + 204, cr.y, 240, 22), { role: "caption", color: C.ink, name: "legend-exp" });
+    const plot = rect(cr.x + 70, cr.y + 40, cr.w - 70 - 16, cr.h - 40 - 92);
     const xMin = 2.0, xMax = 4.4, yMin = 0.003, yMax = 0.0075;
     const X = (v) => plot.x + (plot.w * (v - xMin)) / (xMax - xMin);
     const Y = (v) => plot.y + plot.h * (1 - (v - yMin) / (yMax - yMin));
@@ -663,6 +668,7 @@ function figProcess(H) {
     });
     [2.0, 2.5, 3.0, 3.5, 4.0].forEach((v) => s.text(v.toFixed(1), rect(X(v) - 24, plot.y + plot.h + 8, 48, 22), { role: "caption", align: "center" }));
     s.text("計算能力で重み付けした受信時刻 Σ w_i t_i [s]", rect(plot.x, plot.y + plot.h + 32, plot.w, 24), { role: "caption", align: "center", color: C.ink });
+    s.note("※ 割り当てごとに別の乱数列。Σ w_i t_i が同じ割り当て（2〜4 通り）は同じ横位置に並ぶ", plot.x, plot.y + plot.h + 64, plot.w);
     s.line(plot.x, plot.y + plot.h, plot.x + plot.w, plot.y + plot.h, { color: C.line, w: 1 });
     // 均等モデル（破線）と重み付きモデル（実線）
     s.line(plot.x, Y(SWEEP[0].uniform_probability), plot.x + plot.w, Y(SWEEP[0].uniform_probability), { color: C.uniform, w: 3, dashed: true, role: "uniform" });
@@ -678,9 +684,11 @@ function figProcess(H) {
       s.line(X(r.weighted_delay), Y(r.ci95_low), X(r.weighted_delay), Y(r.ci95_high), { color: C.exp, w: 2, role: "ci" });
       oval(deck, s, X(r.weighted_delay), Y(r.simulated_probability), 5.5, C.exp, "FFFFFF");
     });
-    const c2 = CASES[1], c3 = CASES[2];
-    s.text("ケース2", rect(X(c2.weighted_delay) - 40, Y(c2.simulated_probability) + 16, 80, 22), { role: "caption", color: C.ink, align: "center", bold: true });
-    s.text("ケース3", rect(X(c3.weighted_delay) - 90, Y(c3.simulated_probability) - 34, 80, 22), { role: "caption", color: C.ink, align: "center", bold: true });
+    // ケース2・3と同じ割り当ての点（この図は独立な乱数列の結果）
+    const pick = (b, c, d, e) => SWEEP.find((r) => r.delay_B === b && r.delay_C === c && r.delay_D === d && r.delay_E === e);
+    const c2 = pick(1, 3, 5, 7), c3 = pick(7, 3, 5, 1);
+    s.text("ケース2と同じ", rect(X(c2.weighted_delay) + 12, Y(c2.simulated_probability) + 8, 140, 22), { role: "caption", color: C.ink, align: "left", bold: true });
+    s.text("ケース3と同じ", rect(X(c3.weighted_delay) + 12, Y(c3.simulated_probability) + 8, 140, 22), { role: "caption", color: C.ink, align: "left", bold: true });
     // 右: 読み取ってほしいこと
     const rx = A.x + A.w - TXT_W;
     let y = A.y;
@@ -690,7 +698,8 @@ function figProcess(H) {
     y = s.label("結果", rx, y, TXT_W);
     s.stat(`${(lo.simulated_probability * 100).toFixed(2)}〜${(hi.simulated_probability * 100).toFixed(2)}`, "%", "実験値の範囲（均等モデルは 0.53%）", rect(rx, y, TXT_W, 0), { size: 34, role: "primary", labelLines: 2 });
     y += Math.round(34 * PT * 1.2) + 6 + kit.textHeight(2, T.type.body) + T.space.l;
-    s.text(`重み付きモデルとの差は\n24 通りすべてで |z| ≦ ${zmax.toFixed(1)}`, rect(rx, y, TXT_W, kit.textHeight(2, T.type.body)), { role: "body", lines: 2 });
+    s.text(`重み付きモデルの値は\n${inCI} / 24 通りで実験値の\n95% 信頼区間の内側`, rect(rx, y, TXT_W, kit.textHeight(3, T.type.body)), { role: "body", lines: 3 });
+
   }
 
   // ---- 15. 考察
@@ -698,7 +707,7 @@ function figProcess(H) {
     const c1 = CASES[0], c2 = CASES[1], c3 = CASES[2];
     const bShare = c3.conflicts_by_miner.B / Object.values(c3.conflicts_by_miner).reduce((a, b) => a + b, 0);
     const s = deck.content({
-      nav: 4, title: "分岐確率を決めたのは、計算能力で重み付けした遅延だった",
+      nav: 4, title: "この仮定のもとでは、分岐確率は重み付けした遅延で決まる",
       notes: [
         `仮説との関係: ケース2（${pct(c2.simulated_probability)}）は均等なケース1（${pct(c1.simulated_probability)}）より低く、ケース3（${pct(c3.simulated_probability)}）は高い。どちらの差も 95% 信頼区間が重ならないほど大きく、仮説 1・2 と一致した。`,
         `ケース3で生まれた競合ブロック ${num(Object.values(c3.conflicts_by_miner).reduce((a, b) => a + b, 0))} 個のうち、${num(c3.conflicts_by_miner.B)} 個（${(bShare * 100).toFixed(0)}%）は B が作った。Σw_i t_i = 4.0 s のうち、B の項 0.4 × 7 = 2.8 s が 7 割を占めることと対応する。`,
@@ -708,9 +717,9 @@ function figProcess(H) {
     const A = s.area;
     const items = [
       ["仮説は、この条件のもとで支持された",
-        `B が早く受信 ${pct(c2.simulated_probability, 2)}、均等 ${pct(c1.simulated_probability, 2)}、B が遅く受信 ${pct(c3.simulated_probability, 2)}。差は信頼区間よりはるかに大きい`],
+        `B が早い ${pct(c2.simulated_probability, 2)}、ケース1（均等）${pct(c1.simulated_probability, 2)}、B が遅い ${pct(c3.simulated_probability, 2)}。差は信頼区間より十分大きい`],
       ["ケース3の競合ブロックの約 7 割は B が作った",
-        `${num(c3.conflicts_by_miner.B)} / ${num(Object.values(c3.conflicts_by_miner).reduce((a, b) => a + b, 0))} 個。Σw_i t_i = 4.0 s のうち B の項 0.4 × 7 = 2.8 s に対応する`],
+        `競合ブロック ${num(Object.values(c3.conflicts_by_miner).reduce((a, b) => a + b, 0))} 個中 ${num(c3.conflicts_by_miner.B)} 個。B の項 0.4 × 7 = 2.8 s は Σw_i t_i の 7 割`],
       ["重み付きモデルは実験値を説明した。ただし現実での検証ではない",
         "理論と実験は同じ確率的な仮定にもとづくため、一致は導出と実装の確認にとどまる"],
     ];
@@ -738,13 +747,13 @@ function figProcess(H) {
     y += 2 * BAR_H + T.space.s + T.space.xs;
     s.note("棒の長さ = w_i × t_i [s]。短い区間は値を省略した（ケース3の E は 0.1 s）", A.x + 48, y, A.w - 48);
     y += kit.textHeight(1, T.type.note) + T.space.xl;
-    s.numbered(3, items[2][0], A.x, y, A.w, { desc: items[2][1], color: C.muted });
+    s.numbered(3, items[2][0], A.x, y, A.w, { desc: items[2][1] });
   }
 
   // ---- 16. 成立条件と均等モデルの限界
   {
     const s = deck.content({
-      nav: 4, title: "成立条件は 4 つあり、均等モデルは対応を区別できない",
+      nav: 4, title: "均等モデルは対応を表せず、重み付きモデルも前提に依存する",
       notes: [
         "成立条件 1: 各マイナーの採掘はポアソン過程（成功確率が一定で独立な多数の試行）。難易度の調整や計算能力の変化は考えない。",
         "成立条件 2: 受信時刻 t_i は決まった値。現実のように受信時刻が確率的に揺らぐ場合は、exp の中ではなく外で期待値を取る必要があり、1 − E[exp(−λΣw_i t_i)] になる。Jensen の不等式から、平均した受信時刻を代入した値はこれ以上になる（今回の値の範囲では差は小さいと考えられるが、未検証）。",
@@ -767,11 +776,11 @@ function figProcess(H) {
     let yr = s.label("均等モデル（先行研究の仮定）の限界", r.x, r.y, r.w, { gap: T.space.m });
     const lims = [
       ["計算能力と受信時刻の対応を表せない", "ケース2と3を同じ 0.53% と予測した"],
-      ["計算能力 0 のノードでも値が変わる", "中継だけのノードも人数に入る"],
+      ["採掘しないノードを足すと値が変わる", "中継だけのノードも人数に入るため"],
     ];
-    lims.forEach(([h, d], i) => s.numbered(i + 1, h, r.x, yr + i * (RH + T.space.m), r.w, { desc: d, color: C.uniform }));
+    lims.forEach(([h, d], i) => s.numbered(i + 1, h, r.x, yr + i * (RH + T.space.m), r.w, { desc: d }));
     yr += 2 * (RH + T.space.m) + T.space.m;
-    s.text("先行研究の 1.78% は実際のネットワークの値。\n本研究の結果は、その値の正否を判断しない", rect(r.x, yr, r.w, kit.textHeight(2, T.type.caption)), { role: "caption", lines: 2 });
+    s.text("1.78% は、実測の伝播時間から計算した予測値。\n本研究の結果は、その値の正否を判断しない", rect(r.x, yr, r.w, kit.textHeight(2, T.type.caption)), { role: "caption", lines: 2 });
   }
 
   // ---- 17. 研究の限界と今後の課題
@@ -780,9 +789,10 @@ function figProcess(H) {
       nav: 4, title: "今回は仮想条件の予備実験で、現実への適用は未検証である",
       notes: [
         "限界1: 5 マイナー・占有率・受信時刻はすべて仮想条件。現実の計算能力の分布や伝播時間の観測データは使っていない。",
-        "限界2: A が発見者という条件付きの確率で、ネットワーク全体の長期的な分岐率ではない。",
-        "限界3: 分岐後のチェーン選択、孤立ブロック率、難易度調整は扱っていない。",
-        "限界4: 理論とシミュレーションが同じ仮定にもとづくため、独立な検証になっていない。",
+        "限界2: 分岐後のチェーン選択、孤立ブロック率、難易度調整は扱っていない。",
+        "限界3: 実測の分岐率とは比べていない。先行研究の 1.69% は実際のネットワーク（伝播時間の平均 12.6 s など）での値で、本研究の仮想条件とは比べられない。",
+        "このほか、A が発見者という条件付きであること（p16 の④）、理論と実験が同じ仮定にもとづくこと（p15 の③）も限界である。",
+        "今後の課題3: 全員の受信時刻を Δ0 とし、発見者 k について w_k で平均した Σ w_k P_k は、Barucca らの arXiv 版の式(6)と同じ形になる（確認済み）。残っている作業は、出版版での式の確認と、受信時刻がマイナーごとに異なる場合の比較。",
         "関連研究: Barucca, Campajola & Xu (PNAS Nexus, 2026) は、計算能力が異なるマイナーの分岐率を解析的に扱っている（同じ伝播時間 Δ0 を全員に与えるモデル）。本研究の式で全員の受信時刻を Δ0 とし、発見者について w_k で平均すると、その論文の式(6)と同じ形になることを確認した（arXiv 版で確認）。同様の考え方は既存研究にあり、新規のモデルとは主張しない。",
       ],
     });
@@ -791,20 +801,20 @@ function figProcess(H) {
     let y = s.label("今回の限界", l.x, l.y, l.w, { gap: T.space.m });
     const lims = [
       ["条件はすべて仮想の値", "占有率・受信時刻などは観測値ではない"],
-      ["A が発見者という条件付きの確率", "ネットワーク全体の長期的な分岐率ではない"],
       ["分岐後のチェーン選択は扱わない", "孤立ブロック率・難易度調整も対象外"],
-      ["理論と実験が同じ仮定にもとづく", "一致は現実での妥当性を示さない"],
+      ["実測の分岐率とは比べていない", "先行研究の 1.69% とは条件が異なる"],
     ];
     const RH = 34 + 6 + LINE1;
-    lims.forEach(([h, d], i) => s.numbered(i + 1, h, l.x, y + i * (RH + T.space.m), l.w, { desc: d, color: C.muted }));
+    lims.forEach(([h, d], i) => s.numbered(i + 1, h, l.x, y + i * (RH + T.space.m), l.w, { desc: d }));
     let yr = s.label("今後の課題", r.x, r.y, r.w, { gap: T.space.m });
     const next = [
-      ["発見者についての平均", "Σ w_k P_k で長期の分岐率を求める"],
+      ["発見者についての平均", "Σ w_k P_k（P_k：k が発見者のとき）"],
       ["受信時刻を確率分布にする", "観測された伝播時間の分布を使う"],
-      ["関連研究との関係を整理する", "Barucca ら（2026）の式(6)は特別な場合"],
+      ["Barucca ら（arXiv 版）と比べる", "受信時刻が異なる場合への拡張を整理"],
       ["実測の分岐率と比べる方法を調べる", "必要なデータの入手方法を確認する"],
     ];
     next.forEach(([h, d], i) => s.numbered(i + 1, h, r.x, yr + i * (RH + T.space.m), r.w, { desc: d }));
+    s.note("※ 計算能力で重み付けする考え方は既存研究（Barucca ら 2026 など）にもある。本研究は新規のモデルを主張せず、\n先行研究の「計算能力は均等」という仮定を変えた数値実験と、モデルの適用範囲の検討として位置づける", A.x, A.y + A.h - kit.textHeight(2, T.type.note), A.w, { lines: 2 });
   }
 
   // ---- 18. 参考文献
@@ -829,7 +839,7 @@ function figProcess(H) {
     refs.forEach(([no, text, sub], i) => {
       s.text(no, rect(A.x, y, 44, CAP1), { role: "caption", bold: true, color: C.ink, name: `refno#${i + 1}` });
       s.text(text, rect(A.x + 52, y, A.w - 52, L2), { role: "caption", size: T.type.caption, color: C.ink, lines: 2, name: `ref#${i + 1}` });
-      s.text(sub, rect(A.x + 52, y + L2 + 2, A.w - 52, CAP1), { role: "note", name: `refsub#${i + 1}` });
+      s.text(sub, rect(A.x + 52, y + L2 + 2, A.w - 52, CAP1), { role: "caption", name: `refsub#${i + 1}` });
       y += L2 + 2 + CAP1 + T.space.l;
     });
     s.text("コード・データ: experiments/fork_probability.py、data/results/fork_probability_*.csv / .json（本研究のリポジトリ）", rect(A.x, y + T.space.s, A.w, CAP1), { role: "caption" });
@@ -846,7 +856,8 @@ function figProcess(H) {
       ["数式", "分類", "出典・根拠"],
       ["n ≦ 2^256 / H_d", KIND.ref, "YP Sec. 11.5 式(187)、Sec. 4.3.4 式(55)"],
       ["p ≈ 1 / H_d", KIND.derived, "n が一様分布という仮定から"],
-      ["λ = hp、T = 1/λ、λ_i = λw_i", KIND.derived, "ポアソン過程の近似と w_i の定義"],
+      ["λ = hp、T = 1/λ", KIND.std, "ベルヌーイ試行のポアソン近似"],
+      ["λ_i = λw_i、w_i = h_i/h", KIND.derived, "λ をマイナーごとに適用（w_i は定義）"],
       ["P(X_i ≦ t) = 1 − e^(−λ_i t)", KIND.std, "指数分布の分布関数"],
       ["Pr[F ≧ 1] = 1 − (1 − P_b)^∫(1−f)dt", KIND.ref, "Decker & Wattenhofer 式(2), Sec. IV-B"],
       ["1 − exp[−λ∫(1 − f)dt]", KIND.derived, "式(2)の連続時間の表現"],
@@ -854,7 +865,7 @@ function figProcess(H) {
       ["1 − exp(−λ Σ w_i t_i)", KIND.derived, "f_w を代入して積分（p.10）"],
       ["Wilson の 95% 信頼区間、z 値", KIND.std, "二項分布の割合の推定"],
     ];
-    s.table(rowsData, rect(A.x, A.y, A.w, 48 * rowsData.length), { colW: [520, 200, 448], rowH: 48, size: T.type.caption });
+    s.table(rowsData, rect(A.x, A.y, A.w, 46 * rowsData.length), { colW: [520, 200, 448], rowH: 46, size: T.type.caption });
   }
 
   // ---- 20. 付録B BlockSim との対応
@@ -876,7 +887,7 @@ function figProcess(H) {
       ["Network.py  block_prop_delay（7–8 行）", "遅延を指数分布（平均 Bdelay）で生成", "違い：受信時刻は固定値で与える"],
       ["Bitcoin/Consensus.py  fork_resolution（23–50 行）", "最長チェーンで分岐を解決", "違い：分岐の解決は扱わない"],
     ];
-    s.table(rowsData, rect(A.x, A.y, A.w, 64 * rowsData.length), { colW: [440, 400, 328], rowH: 64, size: T.type.caption, cellLines: 2 });
+    s.table(rowsData, rect(A.x, A.y, A.w, 64 * rowsData.length), { colW: [440, 380, 348], rowH: 64, size: T.type.caption, cellLines: 2 });
     s.note("パスは Models/ 以下。リポジトリに LICENSE がない（2026-11-30 確認）ため、コードは転用していない", A.x, A.y + 64 * rowsData.length + T.space.m, A.w);
   }
 

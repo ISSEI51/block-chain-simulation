@@ -247,7 +247,7 @@ function bodyBox(file) {
  * 1 文字の記号 + "_" + 1〜2 文字の添字だけを対象にする（fork_probability.py のような名前は変えない）。
  */
 const SUB_RE = /([A-Za-zλΣ])_([A-Za-z0-9]{1,2})(?![A-Za-z0-9_])/g;
-function richify(content) {
+function richify(content, size, min = 12) {
   if (typeof content !== "string" || !SUB_RE.test(content)) return content;
   SUB_RE.lastIndex = 0;
   const runs = [];
@@ -255,7 +255,9 @@ function richify(content) {
   while ((m = SUB_RE.exec(content))) {
     const before = content.slice(last, m.index) + m[1];
     if (before) runs.push({ text: before, options: {} });
-    runs.push({ text: m[2], options: { subscript: true } });
+    // ベースラインを下げる指定（subscript / baseline）は LibreOffice が大きさをさらに自動で縮めるため使わず、
+    // 大きさだけを 80%（下限 min pt）にする。PowerPoint と PDF で同じ見え方になる
+    runs.push({ text: m[2], options: size ? { fontSize: Math.max(min, Math.round(size * 0.8 * 2) / 2) } : { subscript: true } });
     last = m.index + m[0].length;
   }
   if (last < content.length) runs.push({ text: content.slice(last), options: {} });
@@ -318,7 +320,7 @@ function createDeck(o) {
       if (opt.charSpacing) base.charSpacing = opt.charSpacing;
       if (opt.italic) base.italic = true;
       if (opt.hyperlink) base.hyperlink = opt.hyperlink;
-      slide.addText(richify(content), base);
+      slide.addText(richify(content, size, T.type.min), base);
       return r;
     };
 
@@ -453,7 +455,7 @@ function createDeck(o) {
         const txt = toPlain(cell);
         if (lineCount(txt, size, head || isHl, colW[ci] - 24) > (opt.cellLines || 1)) warn(pageNo, `表のセルが ${opt.cellLines || 1} 行に収まらない見積もり: 「${txt.slice(0, 20)}」`);
         return {
-          text: richify(cell),
+          text: richify(cell, size, T.type.min),
           options: {
             fontFace: T.font, fontSize: size, bold: opt.strong === "values" ? head || strongValue || isHl || total : head || ci === 0 || isHl || total,
             color: isHl ? hc.text : head || total || strongValue || (ci === 0 && opt.strong !== "values") ? T.color.ink : T.color.body,
@@ -706,7 +708,7 @@ function createDeck(o) {
     const tw = W - M - tx;
     S.titleX = tx;      // タイトルの文字の左端
     if (measure(c.title, T.type.title, true) > tw * 0.96) warn(pageNo, `タイトルが 1 行に収まらない、または余裕が 4% 未満の見積もり（${Math.round(measure(c.title, T.type.title, true))} px / ${Math.round(tw)} px）: 「${c.title}」。文を短くする`);
-    slide.addText(richify(c.title), { objectName: "title", isTextBox: true, x: px(tx), y: px(F.titleY), w: px(tw), h: px(F.titleH), fontFace: T.font, fontSize: T.type.title, bold: true, color: T.color.ink, align: "left", valign: "middle", margin: 0, fit: "none" });
+    slide.addText(richify(c.title, T.type.title, T.type.min), { objectName: "title", isTextBox: true, x: px(tx), y: px(F.titleY), w: px(tw), h: px(F.titleH), fontFace: T.font, fontSize: T.type.title, bold: true, color: T.color.ink, align: "left", valign: "middle", margin: 0, fit: "none" });
 
     // 結論
     const hasConcl = !!c.conclusion;

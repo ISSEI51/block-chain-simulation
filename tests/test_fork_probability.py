@@ -172,7 +172,9 @@ def test_simulation_agrees_with_weighted_model(case):
     """
     s = fp.summarize_case(case, fp.BLOCK_INTERVAL, 200_000, fp.SEED)
     assert abs(s["z_vs_weighted"]) < 3
-    assert s["ci95_low"] <= s["simulated_probability"] <= s["ci95_high"]
+    # 95% 信頼区間の半幅は、正規近似の 1.96 × 標準誤差とほぼ同じ（区間の計算の確認）
+    half = (s["ci95_high"] - s["ci95_low"]) / 2
+    assert half == pytest.approx(fp.Z_95 * s["standard_error"], rel=0.02)
 
 
 def test_uniform_model_is_rejected_when_power_and_delay_are_correlated():
@@ -180,6 +182,44 @@ def test_uniform_model_is_rejected_when_power_and_delay_are_correlated():
     for case in fp.CASES[1:]:
         s = fp.summarize_case(case, fp.BLOCK_INTERVAL, 200_000, fp.SEED)
         assert abs(s["z_vs_uniform"]) > 5
+
+
+def test_derived_seeds_give_independent_streams():
+    """共通のシードから作ったケースごとのシードは決定的で、互いに異なる。"""
+    seeds = fp.derived_seeds(42, 24)
+    assert seeds == fp.derived_seeds(42, 24)
+    assert len(set(seeds)) == 24 and 42 not in seeds
+
+
+def test_assignment_sweep_common_and_independent_streams():
+    """補助実験: 24 通りの Σw_i t_i は 9 つの値をとり、均等モデルの値は 24 通りとも同じ。
+
+    共通の乱数列では、同じ占有率・受信時刻のマイナー（C が 3 s など）の結果が割り当てをまたいで
+    そろう。独立な乱数列ではそろわない（誤差が相関しない）ことを確かめる。
+    """
+    common = fp.assignment_sweep(fp.BLOCK_INTERVAL, 3000, 42)
+    indep = fp.assignment_sweep(fp.BLOCK_INTERVAL, 3000, 42, independent=True)
+    for rows in (common, indep):
+        assert len(rows) == 24
+        assert len({round(r["weighted_delay"], 9) for r in rows}) == 9
+        assert len({r["uniform_probability"] for r in rows}) == 1
+    assert len({r["seed"] for r in common}) == 1
+    assert len({r["seed"] for r in indep}) == 24
+    # 共通の乱数列では、ケース3と同じ割り当て（B=7, C=3, D=5, E=1）の結果は、同じシード・同じ回数で
+    # 実行したケース3とまったく同じになる（同じ乱数を使っているため、独立な確認にならない）
+    case3 = fp.simulate(fp.CASES[2].miners, fp.BLOCK_INTERVAL, 3000, 42)
+    same = [
+        r
+        for r in common
+        if (r["delay_B"], r["delay_C"], r["delay_D"], r["delay_E"]) == (7, 3, 5, 1)
+    ]
+    assert same[0]["forks"] == case3.forks
+    # 独立な乱数列では、同じ割り当てでも別の乱数を使うので、通常は一致しない
+    same_indep = [
+        r for r in indep if (r["delay_B"], r["delay_C"], r["delay_D"], r["delay_E"]) == (7, 3, 5, 1)
+    ]
+    assert same_indep[0]["seed"] != 42
+    assert same_indep[0]["forks"] != case3.forks
 
 
 def test_wilson_interval():
@@ -198,8 +238,13 @@ def test_main_small(tmp_path: Path):
     with (tmp_path / "fork_probability_cases.csv").open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     assert [r["case"] for r in rows] == ["case1", "case2", "case3"]
-    with (tmp_path / "fork_probability_assignments.csv").open(encoding="utf-8") as f:
-        assert len(list(csv.DictReader(f))) == 24
+    for name in (
+        "fork_probability_assignments.csv",
+        "fork_probability_assignments_independent.csv",
+    ):
+        with (tmp_path / name).open(encoding="utf-8") as f:
+            assert len(list(csv.DictReader(f))) == 24
+    assert (tmp_path / "fork_probability_cases_independent.csv").exists()
     summary = json.loads((tmp_path / "fork_probability_summary.json").read_text(encoding="utf-8"))
     assert summary["args"]["seed"] == 42
     first = [c["forks"] for c in summary["cases"]]
