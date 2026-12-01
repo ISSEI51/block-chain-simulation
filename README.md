@@ -157,3 +157,20 @@ just ci          # 上の3つを並列実行（GitHub Actions と同じ内容）
 - トランザクション一覧のハッシュは、Merkle 木ではなく一覧全体の単純な SHA-256 です。
 - difficulty は利用者が設定する値です。ネットワークの状況に応じた自動調整はありません。
 - 検証で確認できるのは「チェーンが内部的に整合しているか」までです。改ざんしたブロック以降をすべて採掘し直したチェーンは検証を通過します（実験2のシナリオ4）。どちらのチェーンが正当かを決める合意形成は実装していません。
+
+## 卒業研究の分岐実験
+
+[研究概要・成果物一覧](docs/research/research-overview.md) に、発見時刻と受信時刻を使う数理モデル、文献、設計、結果、考察、学習ガイドを掲載しています。
+
+```bash
+uv sync --locked --extra plot
+just exp-fork --out-dir /tmp/fork-baseline-data --fig-dir /tmp/fork-baseline-figures
+just fork-study
+just fork-study-plots
+just ci
+```
+
+- `exp-fork` は当初の分岐研究の実験1〜3（既存資料上の実験3に含まれる3ケースと24順列）。`exp-pow` と `exp-tamper` は教育用の別系列です。
+- `fork-study` は追加実験4〜8。元の設定は [experiments/fork_study.toml](experiments/fork_study.toml)。変更した条件を別の出力先へ保存するには `just fork-study --config path/to/study.toml --out-dir path/to/results` を実行します。既定の設定は各条件100万試行です。
+- `fork-study-plots` は [結果CSV](data/results/fork-study/conditions.csv) を読み、[図](docs/figures/fork-study) を生成します。別の入力先・保存先は `--results-dir` と `--fig-dir` で指定します。
+- [実行環境・設定](data/results/fork-study/metadata.json) と [再現ログ](data/results/fork-study/reproduction.log) を保存しています。固定シードでのバイト単位の再現は記録したPython版で確認しました。時刻と処理時間は実行ごとに変わります。

@@ -1,0 +1,14 @@
+just ci
+lint: pass
+uv run ruff check . --output-format concise
+All checks passed!
+uv run ruff format --check .
+49 files already formatted
+typecheck: pass
+uv run --extra plot mypy
+Success: no issues found in 15 source files
+test: pass
+uv run pytest
+........................................................................ [ 73%]
+..........................                                               [100%]
+98 passed in 1.42s

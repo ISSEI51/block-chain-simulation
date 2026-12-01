@@ -1,0 +1,41 @@
+uv run --locked --extra plot python experiments/fork_study.py
+4/Fast B/0.2               5372/1000000   MC 0.537200%   theory 0.531914%
+4/Fast B/0.4               4370/1000000   MC 0.437000%   theory 0.440693%
+4/Fast B/0.6               3449/1000000   MC 0.344900%   theory 0.349388%
+4/Fast B/0.8               2549/1000000   MC 0.254900%   theory 0.258000%
+4/Slow B/0.2               5265/1000000   MC 0.526500%   theory 0.531914%
+4/Slow B/0.4               6951/1000000   MC 0.695100%   theory 0.689280%
+4/Slow B/0.6               8546/1000000   MC 0.854600%   theory 0.846398%
+4/Slow B/0.8              10022/1000000   MC 1.002200%   theory 1.003267%
+5/Fixed/0                 64802/1000000   MC 6.480200%   theory 6.449301%
+5/Independent/0.5         63940/1000000   MC 6.394000%   theory 6.422016%
+5/Shared/0.5              63882/1000000   MC 6.388200%   theory 6.397885%
+5/Independent/1           62983/1000000   MC 6.298300%   theory 6.342430%
+5/Shared/1                62762/1000000   MC 6.276200%   theory 6.250000%
+5/Independent/2           60388/1000000   MC 6.038800%   theory 6.054075%
+5/Shared/2                57270/1000000   MC 5.727000%   theory 5.738485%
+6/Directed/0               9115/1000000   MC 0.911500%   theory 0.920735%
+6/Directed/1               2014/1000000   MC 0.201400%   theory 0.199800%
+6/Directed/2               6556/1000000   MC 0.655600%   theory 0.664449%
+6/Directed/3               6490/1000000   MC 0.649000%   theory 0.656171%
+6/Directed/4               6732/1000000   MC 0.673200%   theory 0.675602%
+6/Common/0                 4096/1000000   MC 0.409600%   theory 0.415800%
+6/Common/1                 6213/1000000   MC 0.621300%   theory 0.623051%
+6/Common/2                 7059/1000000   MC 0.705900%   theory 0.705831%
+6/Common/3                 7500/1000000   MC 0.750000%   theory 0.747195%
+6/Common/4                 5357/1000000   MC 0.535700%   theory 0.544257%
+7/Fast B/15              136631/1000000   MC 13.663100%   theory 13.641821%
+7/Fast B/60               35673/1000000   MC 3.567300%   theory 3.600259%
+7/Fast B/150              14564/1000000   MC 1.456400%   theory 1.455964%
+7/Fast B/300               7272/1000000   MC 0.727200%   theory 0.730651%
+7/Fast B/600               3629/1000000   MC 0.362900%   theory 0.365995%
+7/Fast B/1200              1817/1000000   MC 0.181700%   theory 0.183165%
+7/Slow B/15              233657/1000000   MC 23.365700%   theory 23.407166%
+7/Slow B/60               64543/1000000   MC 6.454300%   theory 6.449301%
+7/Slow B/150              26394/1000000   MC 2.639400%   theory 2.631425%
+7/Slow B/300              13343/1000000   MC 1.334300%   theory 1.324484%
+7/Slow B/600               6623/1000000   MC 0.662300%   theory 0.664449%
+7/Slow B/1200              3211/1000000   MC 0.321100%   theory 0.332778%
+8/Synthetic/11.37         17762/1000000   MC 1.776200%   theory 1.778280%
+{"alpha": 0.05, "conditions": 38, "bonferroni_score_cutoff": 3.212513537338414, "flagged": [], "score_normal_approximation_skipped": [], "pointwise_95ci_contains_theory": 37}
+{"interval_s": 633.68, "area_s": 11.37, "reported_mean_s": 12.6, "reported_prediction": 0.0178, "observed_forks": 169, "observed_blocks": 10000, "synthetic_miners": 4, "observed_probability": 0.0169, "equation_3": 0.017796716906129606, "continuous": 0.017782796492816277, "mean_12_6_substitution": 0.019702869383719568}

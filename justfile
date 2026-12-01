@@ -121,3 +121,11 @@ wt-rm name:
 # worktree の一覧
 wt-ls:
     git worktree list --porcelain
+
+# 分岐研究の追加実験4〜8。設定と出力先を指定できる
+fork-study *args:
+    uv run --locked --extra plot python experiments/fork_study.py {{ args }}
+
+# 追加実験のCSVからPNGとPDFを生成
+fork-study-plots *args:
+    uv run --locked --extra plot python experiments/plot_fork_study.py {{ args }}

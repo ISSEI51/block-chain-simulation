@@ -1,0 +1,15 @@
+Repeated from configuration, byte-identical: conditions.csv
+Repeated from configuration, byte-identical: replicates.csv
+Repeated from configuration, byte-identical: precision.csv
+Metadata checked (excluding timestamp and elapsed time).
+Education experiment deterministic samples match: pow_benchmark_trials.csv (excluding timing).
+Education experiment deterministic samples match: pow_histogram_trials.csv (excluding timing).
+Education tampering JSON matches.
+uv 0.12.9 (Homebrew 2026-09-01 aarch64-apple-darwin)
+just 1.58.0
+Post-review JSON metadata checked (excluding timestamp and elapsed time).
+Zero delays in experiments 4, 5 and 7: all 27 conditions gave zero forks, lower Wilson bound zero, all five figures generated.
+Final execution: conditions.csv matches exactly (sha256 10460afb2933809507876add637effd532646b4400b588940a27649f99e8ea5e).
+Final execution: replicates.csv matches exactly (sha256 c5180c3ff2211fcb3af6ef65d4672746482a703358ce3fa1350f54fae66738da).
+Final execution: precision.csv matches exactly (sha256 625ba6ddd8454da7e911c1b8375efbc8becc9afb5803a89dce91f7d3f383347f).
+Final legacy run: all five original CSV files are byte-identical.

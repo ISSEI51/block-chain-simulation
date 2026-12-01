@@ -1,0 +1,2071 @@
+{
+  "created_at": "2026-12-01T13:05:33+09:00",
+  "wall_seconds": 18.595577500062063,
+  "environment": {
+    "python": "3.13.15",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "matplotlib": "3.11.2",
+    "pytest": "9.1.1",
+    "ruff": "0.17.1",
+    "mypy": "2.4.0"
+  },
+  "config_sha256": "e8165eb7098a2cc3e004e83fbf511253bca6dce47bf5a189eac4f8c1b726fefc",
+  "config": {
+    "simulation": {
+      "replicates": [
+        20261201,
+        20261202
+      ],
+      "trials_per_replicate": 500000,
+      "checkpoints": [
+        10000,
+        100000
+      ],
+      "alpha": 0.05
+    },
+    "fixed_finder": {
+      "interval_s": 600.0,
+      "shares": [
+        0.2,
+        0.4,
+        0.2,
+        0.1,
+        0.1
+      ],
+      "fast_s": [
+        0.0,
+        1.0,
+        3.0,
+        5.0,
+        7.0
+      ],
+      "slow_s": [
+        0.0,
+        7.0,
+        3.0,
+        5.0,
+        1.0
+      ],
+      "concentration": [
+        0.2,
+        0.4,
+        0.6,
+        0.8
+      ]
+    },
+    "variance": {
+      "interval_s": 60.0,
+      "cv": [
+        0.0,
+        0.5,
+        1.0,
+        2.0
+      ]
+    },
+    "finders": {
+      "shares": [
+        0.5,
+        0.25,
+        0.15,
+        0.1
+      ],
+      "directed_s": [
+        [
+          0.0,
+          9.0,
+          12.0,
+          15.0
+        ],
+        [
+          1.0,
+          0.0,
+          2.0,
+          4.0
+        ],
+        [
+          6.0,
+          2.0,
+          0.0,
+          5.0
+        ],
+        [
+          3.0,
+          5.0,
+          8.0,
+          0.0
+        ]
+      ],
+      "common_s": 5.0
+    },
+    "intervals": {
+      "values_s": [
+        15.0,
+        60.0,
+        150.0,
+        300.0,
+        600.0,
+        1200.0
+      ]
+    },
+    "decker": {
+      "interval_s": 633.68,
+      "area_s": 11.37,
+      "reported_mean_s": 12.6,
+      "reported_prediction": 0.0178,
+      "observed_forks": 169,
+      "observed_blocks": 10000,
+      "synthetic_miners": 4
+    }
+  },
+  "conditions": [
+    {
+      "key": "4/Fast B/0.2",
+      "experiment": 4,
+      "series": "Fast B",
+      "x": 0.2,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "4/Fast B/0.4",
+      "experiment": 4,
+      "series": "Fast B",
+      "x": 0.4,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.15,
+          0.4,
+          0.15,
+          0.15,
+          0.15
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "4/Fast B/0.6",
+      "experiment": 4,
+      "series": "Fast B",
+      "x": 0.6,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.1,
+          0.6,
+          0.1,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "4/Fast B/0.8",
+      "experiment": 4,
+      "series": "Fast B",
+      "x": 0.8,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.04999999999999999,
+          0.8,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "4/Slow B/0.2",
+      "experiment": 4,
+      "series": "Slow B",
+      "x": 0.2,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "4/Slow B/0.4",
+      "experiment": 4,
+      "series": "Slow B",
+      "x": 0.4,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.15,
+          0.4,
+          0.15,
+          0.15,
+          0.15
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "4/Slow B/0.6",
+      "experiment": 4,
+      "series": "Slow B",
+      "x": 0.6,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.1,
+          0.6,
+          0.1,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "4/Slow B/0.8",
+      "experiment": 4,
+      "series": "Slow B",
+      "x": 0.8,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.04999999999999999,
+          0.8,
+          0.04999999999999999,
+          0.04999999999999999,
+          0.04999999999999999
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "5/Fixed/0",
+      "experiment": 5,
+      "series": "Fixed",
+      "x": 0.0,
+      "window": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "5/Independent/0.5",
+      "experiment": 5,
+      "series": "Independent",
+      "x": 0.5,
+      "window": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.5,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.5,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "5/Shared/0.5",
+      "experiment": 5,
+      "series": "Shared",
+      "x": 0.5,
+      "window": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.5,
+        "shared_delay": true
+      },
+      "uniform": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.5,
+        "shared_delay": true
+      }
+    },
+    {
+      "key": "5/Independent/1",
+      "experiment": 5,
+      "series": "Independent",
+      "x": 1.0,
+      "window": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 1.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 1.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "5/Shared/1",
+      "experiment": 5,
+      "series": "Shared",
+      "x": 1.0,
+      "window": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 1.0,
+        "shared_delay": true
+      },
+      "uniform": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 1.0,
+        "shared_delay": true
+      }
+    },
+    {
+      "key": "5/Independent/2",
+      "experiment": 5,
+      "series": "Independent",
+      "x": 2.0,
+      "window": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 2.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 2.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "5/Shared/2",
+      "experiment": 5,
+      "series": "Shared",
+      "x": 2.0,
+      "window": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 2.0,
+        "shared_delay": true
+      },
+      "uniform": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 2.0,
+        "shared_delay": true
+      }
+    },
+    {
+      "key": "6/Directed/0",
+      "experiment": 6,
+      "series": "Directed",
+      "x": 0,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.5,
+          0.25,
+          0.15,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            9.0,
+            12.0,
+            15.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            9.0,
+            12.0,
+            15.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "6/Directed/1",
+      "experiment": 6,
+      "series": "Directed",
+      "x": 1,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.5,
+          0.25,
+          0.15,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            1.0,
+            0.0,
+            2.0,
+            4.0
+          ]
+        ],
+        "finder": 1,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "delay_rows_s": [
+          [
+            1.0,
+            0.0,
+            2.0,
+            4.0
+          ]
+        ],
+        "finder": 1,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "6/Directed/2",
+      "experiment": 6,
+      "series": "Directed",
+      "x": 2,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.5,
+          0.25,
+          0.15,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            6.0,
+            2.0,
+            0.0,
+            5.0
+          ]
+        ],
+        "finder": 2,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "delay_rows_s": [
+          [
+            6.0,
+            2.0,
+            0.0,
+            5.0
+          ]
+        ],
+        "finder": 2,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "6/Directed/3",
+      "experiment": 6,
+      "series": "Directed",
+      "x": 3,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.5,
+          0.25,
+          0.15,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            3.0,
+            5.0,
+            8.0,
+            0.0
+          ]
+        ],
+        "finder": 3,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "delay_rows_s": [
+          [
+            3.0,
+            5.0,
+            8.0,
+            0.0
+          ]
+        ],
+        "finder": 3,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "6/Directed/4",
+      "experiment": 6,
+      "series": "Directed",
+      "x": 4,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.5,
+          0.25,
+          0.15,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            9.0,
+            12.0,
+            15.0
+          ],
+          [
+            1.0,
+            0.0,
+            2.0,
+            4.0
+          ],
+          [
+            6.0,
+            2.0,
+            0.0,
+            5.0
+          ],
+          [
+            3.0,
+            5.0,
+            8.0,
+            0.0
+          ]
+        ],
+        "finder": null,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            9.0,
+            12.0,
+            15.0
+          ],
+          [
+            1.0,
+            0.0,
+            2.0,
+            4.0
+          ],
+          [
+            6.0,
+            2.0,
+            0.0,
+            5.0
+          ],
+          [
+            3.0,
+            5.0,
+            8.0,
+            0.0
+          ]
+        ],
+        "finder": null,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "6/Common/0",
+      "experiment": 6,
+      "series": "Common",
+      "x": 0,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.5,
+          0.25,
+          0.15,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            5.0,
+            5.0,
+            5.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            5.0,
+            5.0,
+            5.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "6/Common/1",
+      "experiment": 6,
+      "series": "Common",
+      "x": 1,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.5,
+          0.25,
+          0.15,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            5.0,
+            0.0,
+            5.0,
+            5.0
+          ]
+        ],
+        "finder": 1,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "delay_rows_s": [
+          [
+            5.0,
+            0.0,
+            5.0,
+            5.0
+          ]
+        ],
+        "finder": 1,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "6/Common/2",
+      "experiment": 6,
+      "series": "Common",
+      "x": 2,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.5,
+          0.25,
+          0.15,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            5.0,
+            5.0,
+            0.0,
+            5.0
+          ]
+        ],
+        "finder": 2,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "delay_rows_s": [
+          [
+            5.0,
+            5.0,
+            0.0,
+            5.0
+          ]
+        ],
+        "finder": 2,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "6/Common/3",
+      "experiment": 6,
+      "series": "Common",
+      "x": 3,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.5,
+          0.25,
+          0.15,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            5.0,
+            5.0,
+            5.0,
+            0.0
+          ]
+        ],
+        "finder": 3,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "delay_rows_s": [
+          [
+            5.0,
+            5.0,
+            5.0,
+            0.0
+          ]
+        ],
+        "finder": 3,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "6/Common/4",
+      "experiment": 6,
+      "series": "Common",
+      "x": 4,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.5,
+          0.25,
+          0.15,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            5.0,
+            5.0,
+            5.0
+          ],
+          [
+            5.0,
+            0.0,
+            5.0,
+            5.0
+          ],
+          [
+            5.0,
+            5.0,
+            0.0,
+            5.0
+          ],
+          [
+            5.0,
+            5.0,
+            5.0,
+            0.0
+          ]
+        ],
+        "finder": null,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            5.0,
+            5.0,
+            5.0
+          ],
+          [
+            5.0,
+            0.0,
+            5.0,
+            5.0
+          ],
+          [
+            5.0,
+            5.0,
+            0.0,
+            5.0
+          ],
+          [
+            5.0,
+            5.0,
+            5.0,
+            0.0
+          ]
+        ],
+        "finder": null,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "7/Fast B/15",
+      "experiment": 7,
+      "series": "Fast B",
+      "x": 0.21333333333333335,
+      "window": {
+        "interval_s": 15.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 15.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "7/Fast B/60",
+      "experiment": 7,
+      "series": "Fast B",
+      "x": 0.05333333333333334,
+      "window": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "7/Fast B/150",
+      "experiment": 7,
+      "series": "Fast B",
+      "x": 0.021333333333333336,
+      "window": {
+        "interval_s": 150.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 150.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "7/Fast B/300",
+      "experiment": 7,
+      "series": "Fast B",
+      "x": 0.010666666666666668,
+      "window": {
+        "interval_s": 300.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 300.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "7/Fast B/600",
+      "experiment": 7,
+      "series": "Fast B",
+      "x": 0.005333333333333334,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "7/Fast B/1200",
+      "experiment": 7,
+      "series": "Fast B",
+      "x": 0.002666666666666667,
+      "window": {
+        "interval_s": 1200.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 1200.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            1.0,
+            3.0,
+            5.0,
+            7.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "7/Slow B/15",
+      "experiment": 7,
+      "series": "Slow B",
+      "x": 0.21333333333333335,
+      "window": {
+        "interval_s": 15.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 15.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "7/Slow B/60",
+      "experiment": 7,
+      "series": "Slow B",
+      "x": 0.05333333333333334,
+      "window": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 60.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "7/Slow B/150",
+      "experiment": 7,
+      "series": "Slow B",
+      "x": 0.021333333333333336,
+      "window": {
+        "interval_s": 150.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 150.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "7/Slow B/300",
+      "experiment": 7,
+      "series": "Slow B",
+      "x": 0.010666666666666668,
+      "window": {
+        "interval_s": 300.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 300.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "7/Slow B/600",
+      "experiment": 7,
+      "series": "Slow B",
+      "x": 0.005333333333333334,
+      "window": {
+        "interval_s": 600.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 600.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "7/Slow B/1200",
+      "experiment": 7,
+      "series": "Slow B",
+      "x": 0.002666666666666667,
+      "window": {
+        "interval_s": 1200.0,
+        "shares": [
+          0.2,
+          0.4,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 1200.0,
+        "shares": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            7.0,
+            3.0,
+            5.0,
+            1.0
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    },
+    {
+      "key": "8/Synthetic/11.37",
+      "experiment": 8,
+      "series": "Synthetic",
+      "x": 11.37,
+      "window": {
+        "interval_s": 633.68,
+        "shares": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            15.159999999999998,
+            15.159999999999998,
+            15.159999999999998
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      },
+      "uniform": {
+        "interval_s": 633.68,
+        "shares": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "delay_rows_s": [
+          [
+            0.0,
+            15.159999999999998,
+            15.159999999999998,
+            15.159999999999998
+          ]
+        ],
+        "finder": 0,
+        "cv": 0.0,
+        "shared_delay": false
+      }
+    }
+  ],
+  "assessment": {
+    "alpha": 0.05,
+    "conditions": 38,
+    "bonferroni_score_cutoff": 3.212513537338414,
+    "flagged": [],
+    "score_normal_approximation_skipped": [],
+    "pointwise_95ci_contains_theory": 37
+  },
+  "decker": {
+    "interval_s": 633.68,
+    "area_s": 11.37,
+    "reported_mean_s": 12.6,
+    "reported_prediction": 0.0178,
+    "observed_forks": 169,
+    "observed_blocks": 10000,
+    "synthetic_miners": 4,
+    "observed_probability": 0.0169,
+    "equation_3": 0.017796716906129606,
+    "continuous": 0.017782796492816277,
+    "mean_12_6_substitution": 0.019702869383719568
+  }
+}

@@ -14,7 +14,7 @@
 分岐の有無を数える。理論値と一致するかは、結果を見て初めて分かる。
 
 扱わないもの: 分岐後のチェーン選択、合意形成、最終的な孤立ブロック率、ネットワーク全体の
-長期的な分岐率（どのマイナーが発見者になるかを平均したもの）。
+長期的な分岐率、発見者を抽選した単一伝播窓の平均。
 
 実行例:
     uv run python experiments/fork_probability.py                  # 既定（各ケース 100 万回）
@@ -177,7 +177,7 @@ class SimulationResult:
     trials: int
     forks: int  # 競合ブロックが1個以上生まれた試行の数
     conflicts_by_miner: dict[str, int]  # マイナーごとの「受信前に採掘に成功した」回数
-    conflict_count_histogram: dict[int, int]  # 1回の試行で生まれた競合ブロックの数 F の度数
+    conflict_count_histogram: dict[int, int]  # 受信前に最初の採掘に成功したマイナー数の度数
     seconds: float
 
     @property
@@ -217,7 +217,7 @@ def simulate(
     forks = 0
     start = time.perf_counter()
     for _ in range(trials):
-        count = 0  # この試行で生まれた競合ブロックの数 F
+        count = 0  # この試行で受信前に採掘したマイナーの数
         for i, rate, delay in active:
             mining_time = rng.expovariate(rate)  # X_i ~ Exp(λ w_i)
             if mining_time < delay:  # 受信する前に採掘に成功した
@@ -367,10 +367,10 @@ def display_path(path: Path) -> str:
         return str(path)
 
 
-def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
+def write_csv(path: Path, rows: list[dict[str, Any]], *, lineterminator: str = "\r\n") -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator=lineterminator)
         writer.writeheader()
         writer.writerows(rows)
 

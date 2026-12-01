@@ -1,0 +1,27 @@
+uv run --extra plot python experiments/fork_probability.py --out-dir <scratch>/baseline --fig-dir <scratch>/figures
+ケース1: 均等: 実験値 0.5204%（重み付き 0.5319%、均等 0.5319%）  0.4 秒
+ケース2: 大きいBが早く受信: 実験値 0.3601%（重み付き 0.3660%、均等 0.5319%）  0.4 秒
+ケース3: 大きいBが遅く受信: 実験値 0.6605%（重み付き 0.6644%、均等 0.5319%）  0.4 秒
+（独立な乱数列）ケース1: 均等: 実験値 0.5299%、z（重み付き）-0.28
+（独立な乱数列）ケース2: 大きいBが早く受信: 実験値 0.3633%、z（重み付き）-0.45
+（独立な乱数列）ケース3: 大きいBが遅く受信: 実験値 0.6643%、z（重み付き）-0.02
+補助実験（24 通り、共通の乱数列）: 最大 |z| = 1.46、理論値が 95% 信頼区間に入った数 24 / 24
+補助実験（24 通り、独立な乱数列）: 最大 |z| = 1.81、理論値が 95% 信頼区間に入った数 24 / 24
+
+| ケース | Σw_i t_i [s] | 均等モデル | 重み付きモデル | 実験値 | 95% 信頼区間 | 実験値−重み付き | z（重み付き） | z（均等） |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ケース1: 均等 | 3.2 | 0.5319% | 0.5319% | 0.5204% | 0.5065%〜0.5347% | -0.0115 pt | -1.58 | -1.58 |
+| ケース2: 大きいBが早く受信 | 2.2 | 0.5319% | 0.3660% | 0.3601% | 0.3485%〜0.3720% | -0.0059 pt | -0.98 | -23.62 |
+| ケース3: 大きいBが遅く受信 | 4.0 | 0.5319% | 0.6644% | 0.6605% | 0.6448%〜0.6766% | -0.0039 pt | -0.49 | +17.68 |
+
+結果を保存しました: <scratch>/baseline
+グラフを保存しました: <scratch>/figures/fork_cases.png, <scratch>/figures/fork_cases.pdf, <scratch>/figures/fork_assignments.png, <scratch>/figures/fork_assignments.pdf, <scratch>/figures/fork_uninformed_share.png, <scratch>/figures/fork_uninformed_share.pdf
+CSV byte-identical: fork_probability_assignments.csv
+CSV byte-identical: fork_probability_assignments_independent.csv
+CSV byte-identical: fork_probability_cases.csv
+CSV byte-identical: fork_probability_cases_independent.csv
+CSV byte-identical: fork_probability_miners.csv
+JSON numeric results match: cases
+JSON numeric results match: cases_independent
+JSON numeric results match: assignments
+JSON numeric results match: assignments_independent
