@@ -1,0 +1,38 @@
+[simulation]
+replicates = [20261201, 20261202]
+trials_per_replicate = 500_000
+checkpoints = [10_000, 100_000]
+alpha = 0.05
+
+[fixed_finder]
+interval_s = 600.0
+shares = [0.20, 0.40, 0.20, 0.10, 0.10]
+fast_s = [0.0, 1.0, 3.0, 5.0, 7.0]
+slow_s = [0.0, 7.0, 3.0, 5.0, 1.0]
+concentration = [0.20, 0.40, 0.60, 0.80]
+
+[variance]
+interval_s = 60.0
+cv = [0.0, 0.5, 1.0, 2.0]
+
+[finders]
+shares = [0.50, 0.25, 0.15, 0.10]
+directed_s = [
+    [0.0, 9.0, 12.0, 15.0],
+    [1.0, 0.0,  2.0,  4.0],
+    [6.0, 2.0,  0.0,  5.0],
+    [3.0, 5.0,  8.0,  0.0],
+]
+common_s = 5.0
+
+[intervals]
+values_s = [15.0, 60.0, 150.0, 300.0, 600.0, 1200.0]
+
+[decker]
+interval_s = 633.68
+area_s = 11.37
+reported_mean_s = 12.6
+reported_prediction = 0.0178
+observed_forks = 169
+observed_blocks = 10_000
+synthetic_miners = 4
